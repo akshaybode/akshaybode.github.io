@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Learn machine learning basics, RAG, vector databases, and MLOps for a senior ML platform engineering interview.">
+<title>Machine Learning Handbook for Platform Engineers</title>
+<link rel="canonical" href="https://akshaybode.github.io/ml/">
+<script>try { if (localStorage.getItem("ml-handbook-theme-v1") === "light") document.documentElement.dataset.theme = "light"; } catch {}</script>
+<style>
+:root {
+  color-scheme: dark;
+  --paper:#11131d; --card:#191b28; --panel:#202233; --edge:#35384d; --ink:#f0f0fb; --muted:#b8bbd0;
+  --accent:#dfcdff; --accent-wash:#34294d; --primary:#d5c0ff; --primary-ink:#211537;
+  --mint:#a3e3ce; --mint-bg:#223c37; --warm:#f7c7a4; --warn-bg:#422e34; --code:#141522; --shadow:#0a091466;
+  --hero:#211c35; --hero-end:#182536; --guide:#aa92de; --header:70px; --side:245px;
+  --sans:"Segoe UI",system-ui,sans-serif; --serif:Georgia,"Times New Roman",serif; --mono:"Cascadia Code",Consolas,monospace;
+}
+:root[data-theme="light"] {
+  color-scheme:light;
+  --paper:#f6f4ef; --card:#fffdf8; --panel:#f3eefb; --edge:#ddd5e5; --ink:#27243b; --muted:#575368;
+  --accent:#492985; --accent-wash:#ede3fb; --primary:#472681; --primary-ink:white;
+  --mint:#1e5d4c; --mint-bg:#e0f0e8; --warm:#883b28; --warn-bg:#fbe8e3; --code:#262537; --shadow:#39245224;
+  --hero:#efe6fb; --hero-end:#e4efed; --guide:#7251aa;
+}
+* {box-sizing:border-box}
+html {scroll-padding-top:calc(var(--header) + 20px)}
+body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.66 var(--sans)}
+a {color:var(--accent);text-underline-offset:.18em}
+a:hover {color:var(--warm)}
+button,input {font:inherit}
+button {cursor:pointer}
+[hidden] {display:none!important}
+:focus-visible {outline:3px solid var(--guide);outline-offset:3px}
+.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link {position:fixed;top:8px;left:8px;transform:translateY(-150%);background:var(--card);padding:7px 12px;z-index:30}
+.skip-link:focus {transform:none}
+.site-header {height:var(--header);position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:0 28px;background:var(--card);border-bottom:1px solid var(--edge)}
+.brand {display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:760;white-space:nowrap}
+.brand-icon {display:grid;place-items:center;width:38px;height:38px;background:var(--primary);color:var(--primary-ink);border-radius:8px;font:750 .86rem var(--mono)}
+.toolbar {display:flex;align-items:center;gap:8px}
+button,.button {padding:6px 12px;border:1px solid transparent;border-radius:7px;background:var(--primary);color:var(--primary-ink);font-weight:680;font-size:.84rem;text-decoration:none}
+.button {display:inline-flex;gap:8px;align-items:center;padding:9px 13px}
+button:hover:not(:disabled),.button:hover {background:var(--accent);color:var(--primary-ink)}
+button:disabled {opacity:.55;cursor:default}
+button.secondary,.button.secondary {background:var(--panel);color:var(--ink);border-color:var(--edge)}
+button.secondary:hover:not(:disabled),.button.secondary:hover {background:var(--accent-wash);color:var(--accent)}
+.nav-toggle {display:none}
+.search {position:relative;width:clamp(185px,29vw,360px)}
+.search input {width:100%;border:1px solid var(--edge);border-radius:7px;background:var(--paper);color:var(--ink);padding:7px 57px 7px 12px;font-size:.87rem}
+.search input::placeholder {color:var(--muted);opacity:1}
+.shortcut {position:absolute;top:50%;right:9px;transform:translateY(-50%);padding:2px 5px;border:1px solid var(--edge);border-radius:4px;color:var(--muted);font:11px var(--mono);pointer-events:none}
+.search-results {position:absolute;right:0;top:calc(100% + 9px);width:min(435px,85vw);max-height:52vh;overflow:auto;background:var(--card);border:1px solid var(--edge);border-radius:9px;box-shadow:0 10px 34px var(--shadow)}
+.search-results p {margin:7px 13px 2px;color:var(--muted);font-size:.76rem}
+.search-results ol {list-style:none;margin:0;padding:5px 8px 8px}
+.search-results a {display:block;padding:6px 8px;border-radius:5px;text-decoration:none;font-size:.84rem}
+.search-results a:hover,.search-results a:focus-visible {background:var(--accent-wash)}
+.search-results small {display:block;color:var(--muted)}
+.layout {display:grid;grid-template-columns:var(--side) minmax(0,1fr)}
+.sidebar {position:sticky;top:var(--header);height:calc(100dvh - var(--header));overflow:auto;padding:24px 16px 20px 22px;border-right:1px solid var(--edge);background:var(--paper)}
+.progress-box {padding:10px 11px;border:1px solid var(--edge);border-radius:8px;background:var(--card);margin-bottom:20px}
+.progress-box>div {display:flex;justify-content:space-between;gap:5px;font-size:.78rem}
+.progress-box span,.progress-box small {color:var(--muted)}
+.progress-box span {font:600 .74rem/1.6 var(--mono)}
+.progress-box small {display:block;margin-top:5px;font-size:.73rem}
+progress {display:block;width:100%;height:6px;accent-color:var(--guide);margin:6px 0 0;border:0;border-radius:6px;overflow:hidden;background:var(--accent-wash)}
+progress::-webkit-progress-bar {background:var(--accent-wash)}
+progress::-webkit-progress-value {background:var(--guide);border-radius:6px}
+.nav-group {margin-bottom:17px}
+.nav-group h2 {margin:0 0 4px 7px;color:var(--muted);font:750 .69rem/1.3 var(--sans);letter-spacing:.085em;text-transform:uppercase}
+.nav-group ul {margin:0;padding:0;list-style:none}
+.nav-group a,.sibling-site {display:block;padding:5px 7px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:.84rem;line-height:1.35}
+.nav-group a:hover,.sibling-site:hover {background:var(--panel);color:var(--accent)}
+.nav-group a[aria-current="location"] {background:var(--accent-wash);color:var(--accent);font-weight:720}
+.nav-group a[data-done]::after {content:" ✓";color:var(--mint)}
+.sibling-site {color:var(--accent);border-top:1px solid var(--edge);padding-top:11px}
+main {padding:32px clamp(17px,4.1vw,62px) 28px;min-width:0}
+.hero,.review-path,.chapters,.site-footer {max-width:1080px;margin-inline:auto}
+.hero {display:grid;grid-template-columns:minmax(0,1.19fr) minmax(220px,.81fr);align-items:center;gap:clamp(17px,4vw,58px);padding:clamp(23px,3.35vw,53px);border:1px solid var(--edge);border-radius:15px;background:linear-gradient(90deg,#977fbe14 1px,transparent 1px) 0 0/26px 26px,linear-gradient(#977fbe14 1px,transparent 1px) 0 0/26px 26px,linear-gradient(130deg,var(--hero),var(--hero-end))}
+.overline,.chapter-group {font:730 .72rem/1.45 var(--sans);letter-spacing:.085em;text-transform:uppercase;color:var(--warm)}
+.hero h1 {font:500 clamp(2.55rem,4.46vw,4.6rem)/1.0 var(--serif);letter-spacing:-.05em;margin:13px 0 15px}
+.hero p:not(.overline) {max-width:54ch;margin:0 0 20px;color:var(--muted);line-height:1.6}
+.hero-actions {display:flex;flex-wrap:wrap;gap:7px}
+.hero-rag {display:block;min-width:0;padding:12px;background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:10px;text-decoration:none;box-shadow:0 9px 24px var(--shadow)}
+.hero-rag:hover {color:var(--ink);border-color:var(--guide)}
+.hero-flow-title {display:flex;justify-content:space-between;gap:7px;padding:2px 3px 8px;color:var(--accent);font-size:.83rem;font-weight:750}
+.hero-flow-step {position:relative;display:grid;gap:2px;padding:7px 9px;background:var(--panel);border:1px solid var(--edge);border-radius:6px}
+.hero-flow-step + .hero-flow-step {margin-top:16px}
+.hero-flow-step + .hero-flow-step::before {content:"↓";position:absolute;top:-16px;left:calc(50% - .35em);color:var(--guide);font:600 .76rem var(--mono)}
+.hero-flow-step span {color:var(--mint);font-size:.7rem;font-weight:750}
+.hero-flow-step strong {font:650 .81rem/1.45 var(--mono);overflow-wrap:anywhere}
+.review-path {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px 16px;margin-block:15px 23px;padding:12px 15px;border:1px solid var(--edge);border-radius:10px;background:var(--card)}
+.review-path h2 {margin:0;font-size:.93rem}
+.review-path p {margin:0;color:var(--muted);font-size:.82rem}
+.review-path ol {display:flex;flex-wrap:wrap;gap:4px 8px;margin:0;padding:0;list-style:none}
+.review-path a {display:block;border:1px solid var(--edge);border-radius:5px;background:var(--panel);padding:3px 7px;font-size:.76rem;font-weight:680;text-decoration:none}
+.chapter {padding:clamp(17px,3vw,42px);margin-bottom:20px;background:var(--card);border:1px solid var(--edge);border-radius:12px;min-width:0}
+.chapter>header {padding-bottom:13px;margin-bottom:15px;border-bottom:1px solid var(--edge)}
+.chapter h2 {font:500 clamp(1.95rem,3.25vw,3.4rem)/1.1 var(--serif);letter-spacing:-.045em;margin:5px 0 8px}
+.chapter>header p {margin:0;color:var(--muted);max-width:70ch}
+.lesson {max-width:82ch;min-width:0}
+.lesson h3 {font:750 1.27rem/1.3 var(--sans);letter-spacing:-.02em;margin:25px 0 8px}
+.lesson p,.lesson ul,.lesson ol {margin:0 0 12px}
+.lesson li+li {margin-top:4px}
+.lesson code {font:.88em var(--mono);overflow-wrap:anywhere;color:var(--accent)}
+.lesson blockquote {margin:16px 0 17px;padding:9px 12px;border-left:3px solid var(--guide);border-radius:0 7px 7px 0;background:var(--panel)}
+.lesson blockquote p {margin:0}
+.table-wrap {max-width:100%;overflow:auto;border:1px solid var(--edge);border-radius:7px;margin:11px 0 15px}
+table {width:100%;border-collapse:collapse;font-size:.86rem}
+td,th {padding:7px 9px;border-bottom:1px solid var(--edge);text-align:left;vertical-align:top}
+th {background:var(--accent-wash);color:var(--accent)}
+tbody tr:nth-child(even) {background:var(--panel)}
+tbody tr:last-child td {border-bottom:0}
+.lesson details,.quiz-fallback {margin:9px 0;padding:7px 10px;border:1px solid var(--edge);border-radius:7px;background:var(--panel)}
+summary {cursor:pointer;color:var(--accent);font-weight:690}
+.lesson details summary+p,.lesson details summary+ol {margin-top:8px}
+.lesson details>*:last-child {margin-bottom:0}
+.code-block {margin:12px 0 15px;background:var(--code);border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+.code-block figcaption {display:flex;align-items:center;justify-content:space-between;padding:5px 9px;background:#302c42;color:#e8e1f6;font-size:.74rem;font-weight:650}
+.code-block figcaption button {font-size:.72rem;padding:2px 7px;background:#423b56;color:white;border-color:#736687}
+.code-block pre {margin:0;padding:11px 12px;overflow:auto;color:#e6e5f1;background:var(--code)!important}
+.code-block pre code {font:500 .79rem/1.55 var(--mono);overflow-wrap:normal;color:inherit}
+.chapter-footer {margin-top:18px;padding-top:11px;border-top:1px solid var(--edge);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.81rem}
+.chapter-footer a {text-decoration:none}
+.mark-done[aria-pressed="true"] {background:var(--mint-bg);color:var(--mint)}
+.quiz {margin:17px 0 0;padding:11px 12px;border:1px solid var(--edge);border-radius:8px;background:var(--paper)}
+.quiz h3 {font-size:.91rem;margin:0 0 4px}
+.quiz fieldset {margin:0;padding:0;border:0;min-width:0}
+.quiz legend {padding:0;margin:0 0 4px;font-size:.88rem}
+.quiz label {display:flex;align-items:baseline;gap:7px;max-width:65ch;margin:4px 0;padding:4px 7px;background:var(--card);border:1px solid var(--edge);border-radius:4px;font-size:.82rem;cursor:pointer}
+.quiz label:has(input:checked) {background:var(--accent-wash)}
+.quiz input,.vector-options input,input[type="range"] {accent-color:var(--guide)}
+.quiz-actions {display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-top:6px}
+.quiz-actions button {padding:4px 8px;font-size:.75rem}
+.quiz-actions p {flex:1 1 220px;margin:0;padding:3px 6px;border-radius:4px;font-size:.81rem;color:var(--warm);background:var(--warn-bg)}
+.quiz-actions p:empty {display:none}
+.quiz-actions p[data-correct] {background:var(--mint-bg);color:var(--mint)}
+.quiz-form:not([hidden])+.quiz-fallback {display:none}
+.ml-visual {margin:14px 0 18px;padding:12px;border:1px solid var(--edge);border-left:3px solid var(--guide);border-radius:8px;background:var(--panel)}
+.ml-visual figcaption strong {font-size:1rem}
+.ml-visual figcaption p {margin:3px 0 8px;font-size:.85rem;color:var(--muted)}
+.visual-canvas {padding:9px;border:1px solid var(--edge);border-radius:6px;background:var(--card)}
+.visual-flow {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stage {position:relative;display:grid;align-content:center;gap:4px;min-width:0;min-height:64px;padding:6px 8px;border:1px solid var(--edge);border-radius:6px;background:var(--paper);overflow-wrap:anywhere}
+.stage+.stage::before {content:"→";position:absolute;top:calc(50% - .65em);left:-12px;color:var(--guide);font:700 .74rem var(--mono)}
+.stage span {font:700 .67rem var(--sans);color:var(--muted)}
+.stage strong {font:670 .76rem/1.4 var(--mono)}
+.stage[data-active="true"] {background:var(--accent-wash);color:var(--accent);border-color:var(--guide)}
+.frame-caption {margin:8px 0 0!important;color:var(--muted);font-size:.83rem}
+.ml-frame[data-motion] {animation:reveal .24s ease-out}
+@keyframes reveal {from {transform:translateY(3px);opacity:.55} to {transform:none;opacity:1}}
+.step-meter {display:flex;gap:7px;align-items:center;padding-top:6px}
+.step-meter progress {margin:0}
+.step-meter span {white-space:nowrap;font:600 .67rem var(--mono);color:var(--muted)}
+.visual-actions {display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.visual-actions button {font-size:.73rem;padding:4px 8px}
+.range-row {display:grid;grid-template-columns:auto minmax(85px,1fr);align-items:center;gap:7px 16px;margin-bottom:8px}
+.range-row label {font-weight:700;font-size:.83rem}
+.range-row output {font:700 .82rem var(--mono);color:var(--mint);padding-left:4px}
+.range-row input {width:100%;margin:0}
+.score-list,.metric-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(73px,1fr));gap:5px}
+.score-list>span,.metric-grid>div {display:grid;gap:1px;text-align:center;padding:5px;border:1px solid var(--edge);border-radius:5px;background:var(--paper)}
+.score-list strong,.metric-grid dd {font:700 .83rem var(--mono)}
+.score-list small,.metric-grid dt {color:var(--muted);font-size:.71rem}
+.score-list [data-predicted] {background:var(--accent-wash);border-color:var(--guide);color:var(--accent)}
+.metric-grid {margin:8px 0 0}
+.metric-grid dd {margin:1px 0;color:var(--mint)}
+.vector-options {display:flex;flex-wrap:wrap;gap:4px 11px;margin:0 0 6px;padding:0;border:0;font-size:.82rem}
+.vector-options legend {font-weight:680;padding:0}
+.vector-options label {display:flex;gap:3px;align-items:baseline}
+.query-code {font-size:.79rem;margin:4px 0!important;color:var(--muted)}
+.ranking-bars {list-style:none;margin:7px 0 0!important;padding:0}
+.ranking-bars li {display:grid;grid-template-columns:minmax(90px,1fr) minmax(40px,2fr) 6ch;gap:6px;align-items:center;font-size:.75rem}
+.ranking-bars .bar {position:relative;display:block;height:8px;border-radius:7px;background:var(--panel)}
+.ranking-bars .bar::after {position:absolute;inset:0 auto 0 0;content:"";width:calc(var(--score)*100%);border-radius:7px;background:var(--guide);transition:width .2s ease}
+.ranking-bars li span:last-child {font:650 .74rem var(--mono);text-align:right}
+.site-footer {display:flex;justify-content:space-between;gap:8px;font-size:.82rem}
+@media(max-width:1050px) {:root {--side:210px}.hero {gap:19px}}
+@media(max-width:880px) {
+  :root {--header:62px}.layout {display:block}.site-header {padding:0 13px}
+  .sidebar {display:none}.sidebar.open {display:block;position:fixed;top:var(--header);bottom:0;left:0;width:min(330px,87vw);z-index:9;box-shadow:0 8px 30px var(--shadow)}
+  .nav-toggle {display:block} main {padding-top:18px}
+}
+@media(max-width:550px) {
+  :root {--header:94px}.site-header {display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:5px}
+  .brand {font-size:.86rem}.brand-icon {width:25px;height:25px;font-size:.71rem}
+  .toolbar {width:100%;gap:6px}.search {flex:1;width:auto;min-width:0}.search input {padding:5px 8px}.shortcut {display:none}
+  .hero {grid-template-columns:minmax(0,1fr);gap:15px}.hero h1 {font-size:clamp(2.35rem,10.8vw,3.3rem)}
+  .chapter {padding:15px}.lesson h3 {font-size:1.13rem}
+  table {min-width:365px}
+}
+@media(max-width:420px) {
+  .range-row {grid-template-columns:1fr;gap:3px}.visual-flow {grid-template-columns:1fr;gap:12px}
+  .stage {min-height:0}.stage+.stage::before {content:"↓";top:-13px;left:calc(50% - .35em)}
+}
+@media(prefers-reduced-motion:reduce) {* {animation:none!important;transition:none!important}}
+@media print {
+  :root {color-scheme:light;--paper:white;--card:white;--panel:white;--ink:#18213a;--muted:#34405b;--accent:#292b52;--edge:#a9a9b3}
+  .site-header,.sidebar,.chapter-footer,.review-path,.hero-actions,.step-controls,.quiz-actions,.copy-code {display:none!important}
+  .layout {display:block} main {padding:0}.hero {background:white}.chapter {border:0;padding:0}
+  .hero-rag,.ml-visual {break-inside:avoid}.code-block pre {white-space:pre-wrap;color:black;background:white!important}.code-block pre span {color:black!important}
+}
+
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.code-block pre .hll { background-color: #ffffcc }
+.code-block pre { background: #282C34; color: #ABB2BF }
+.code-block pre .c { color: #7F848E } /* Comment */
+.code-block pre .err { color: #ABB2BF } /* Error */
+.code-block pre .esc { color: #ABB2BF } /* Escape */
+.code-block pre .g { color: #ABB2BF } /* Generic */
+.code-block pre .k { color: #C678DD } /* Keyword */
+.code-block pre .l { color: #ABB2BF } /* Literal */
+.code-block pre .n { color: #E06C75 } /* Name */
+.code-block pre .o { color: #56B6C2 } /* Operator */
+.code-block pre .x { color: #ABB2BF } /* Other */
+.code-block pre .p { color: #ABB2BF } /* Punctuation */
+.code-block pre .ch { color: #7F848E } /* Comment.Hashbang */
+.code-block pre .cm { color: #7F848E } /* Comment.Multiline */
+.code-block pre .cp { color: #7F848E } /* Comment.Preproc */
+.code-block pre .cpf { color: #7F848E } /* Comment.PreprocFile */
+.code-block pre .c1 { color: #7F848E } /* Comment.Single */
+.code-block pre .cs { color: #7F848E } /* Comment.Special */
+.code-block pre .gd { color: #E06C75 } /* Generic.Deleted */
+.code-block pre .ge { color: #ABB2BF; font-style: italic } /* Generic.Emph */
+.code-block pre .ges { color: #ABB2BF } /* Generic.EmphStrong */
+.code-block pre .gr { color: #E06C75 } /* Generic.Error */
+.code-block pre .gh { color: #ABB2BF; font-weight: bold } /* Generic.Heading */
+.code-block pre .gi { color: #98C379 } /* Generic.Inserted */
+.code-block pre .go { color: #E06C75 } /* Generic.Output */
+.code-block pre .gp { color: #ABB2BF } /* Generic.Prompt */
+.code-block pre .gs { color: #ABB2BF; font-weight: bold } /* Generic.Strong */
+.code-block pre .gu { color: #ABB2BF; font-weight: bold } /* Generic.Subheading */
+.code-block pre .gt { color: #E06C75 } /* Generic.Traceback */
+.code-block pre .kc { color: #E5C07B } /* Keyword.Constant */
+.code-block pre .kd { color: #C678DD } /* Keyword.Declaration */
+.code-block pre .kn { color: #C678DD } /* Keyword.Namespace */
+.code-block pre .kp { color: #C678DD } /* Keyword.Pseudo */
+.code-block pre .kr { color: #C678DD } /* Keyword.Reserved */
+.code-block pre .kt { color: #E5C07B } /* Keyword.Type */
+.code-block pre .ld { color: #ABB2BF } /* Literal.Date */
+.code-block pre .m { color: #D19A66 } /* Literal.Number */
+.code-block pre .s { color: #98C379 } /* Literal.String */
+.code-block pre .na { color: #E06C75 } /* Name.Attribute */
+.code-block pre .nb { color: #E5C07B } /* Name.Builtin */
+.code-block pre .nc { color: #E5C07B } /* Name.Class */
+.code-block pre .no { color: #E06C75 } /* Name.Constant */
+.code-block pre .nd { color: #61AFEF } /* Name.Decorator */
+.code-block pre .ni { color: #E06C75 } /* Name.Entity */
+.code-block pre .ne { color: #E06C75 } /* Name.Exception */
+.code-block pre .nf { color: #61AFEF; font-weight: bold } /* Name.Function */
+.code-block pre .nl { color: #E06C75 } /* Name.Label */
+.code-block pre .nn { color: #E06C75 } /* Name.Namespace */
+.code-block pre .nx { color: #E06C75 } /* Name.Other */
+.code-block pre .py { color: #E06C75 } /* Name.Property */
+.code-block pre .nt { color: #E06C75 } /* Name.Tag */
+.code-block pre .nv { color: #E06C75 } /* Name.Variable */
+.code-block pre .ow { color: #56B6C2 } /* Operator.Word */
+.code-block pre .pm { color: #ABB2BF } /* Punctuation.Marker */
+.code-block pre .w { color: #ABB2BF } /* Text.Whitespace */
+.code-block pre .mb { color: #D19A66 } /* Literal.Number.Bin */
+.code-block pre .mf { color: #D19A66 } /* Literal.Number.Float */
+.code-block pre .mh { color: #D19A66 } /* Literal.Number.Hex */
+.code-block pre .mi { color: #D19A66 } /* Literal.Number.Integer */
+.code-block pre .mo { color: #D19A66 } /* Literal.Number.Oct */
+.code-block pre .sa { color: #98C379 } /* Literal.String.Affix */
+.code-block pre .sb { color: #98C379 } /* Literal.String.Backtick */
+.code-block pre .sc { color: #98C379 } /* Literal.String.Char */
+.code-block pre .dl { color: #98C379 } /* Literal.String.Delimiter */
+.code-block pre .sd { color: #98C379 } /* Literal.String.Doc */
+.code-block pre .s2 { color: #98C379 } /* Literal.String.Double */
+.code-block pre .se { color: #98C379 } /* Literal.String.Escape */
+.code-block pre .sh { color: #98C379 } /* Literal.String.Heredoc */
+.code-block pre .si { color: #98C379 } /* Literal.String.Interpol */
+.code-block pre .sx { color: #98C379 } /* Literal.String.Other */
+.code-block pre .sr { color: #98C379 } /* Literal.String.Regex */
+.code-block pre .s1 { color: #98C379 } /* Literal.String.Single */
+.code-block pre .ss { color: #98C379 } /* Literal.String.Symbol */
+.code-block pre .bp { color: #E5C07B } /* Name.Builtin.Pseudo */
+.code-block pre .fm { color: #56B6C2; font-weight: bold } /* Name.Function.Magic */
+.code-block pre .vc { color: #E06C75 } /* Name.Variable.Class */
+.code-block pre .vg { color: #E06C75 } /* Name.Variable.Global */
+.code-block pre .vi { color: #E06C75 } /* Name.Variable.Instance */
+.code-block pre .vm { color: #E06C75 } /* Name.Variable.Magic */
+.code-block pre .il { color: #D19A66 } /* Literal.Number.Integer.Long */
+.code-block pre .c1 {color:#a4a8bd}.code-block pre .n {color:#e5e2ef}</style>
+</head>
+<body id="top">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="#top"><span aria-hidden="true" class="brand-icon">ML</span>ML Handbook</a>
+  <div class="toolbar">
+    <button class="secondary nav-toggle" type="button" aria-expanded="false" aria-controls="sidebar">Contents</button>
+    <div class="search">
+      <label for="search" class="sr-only">Search ML notes</label>
+      <input id="search" type="search" placeholder="Search…" autocomplete="off" aria-controls="search-results" aria-keyshortcuts="Control+k Meta+k" disabled>
+      <kbd class="shortcut" aria-hidden="true">Ctrl K</kbd>
+      <div id="search-results" class="search-results" hidden><p role="status"></p><ol></ol></div>
+    </div>
+    <button class="secondary theme-toggle" type="button" aria-label="Switch to light mode" disabled>Light</button>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Handbook contents">
+    <div class="progress-box"><div><strong>Reading progress</strong><span id="chapter-status">0 / 9</span></div><progress id="progress" value="0" max="9" aria-label="Chapters completed"></progress><small id="quiz-count">0 / 9 self-checks solved</small></div>
+    <nav aria-label="Chapters"><div class="nav-group"><h2>Foundations</h2><ul><li><a href="#fundamentals" data-navigate="fundamentals">ML fundamentals</a></li><li><a href="#training" data-navigate="training">Training and models</a></li><li><a href="#metrics" data-navigate="metrics">Evaluation metrics</a></li></ul></div><div class="nav-group"><h2>Generative AI and search</h2><ul><li><a href="#llms" data-navigate="llms">LLMs and embeddings</a></li><li><a href="#vectors" data-navigate="vectors">Vector databases</a></li><li><a href="#rag" data-navigate="rag">RAG and grounding</a></li></ul></div><div class="nav-group"><h2>Platform engineering</h2><ul><li><a href="#platform" data-navigate="platform">Features and MLOps</a></li><li><a href="#serving" data-navigate="serving">Serving and monitoring</a></li></ul></div><div class="nav-group"><h2>Interview prep</h2><ul><li><a href="#interview" data-navigate="interview">Practice questions</a></li><li><a href="#glossary" data-navigate="glossary">Glossary and sources</a></li></ul></div></nav>
+    <a class="sibling-site" href="/python/">← Python Handbook</a>
+  </aside>
+  <main id="content">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="overline">Senior ML platform interview prep</p>
+        <h1 id="page-title">Machine learning for platform engineers</h1>
+        <p>Start with one prediction, then follow the data into training, vector search, RAG, and production. Every chapter gives you a concrete example and something to say in an interview.</p>
+        <div class="hero-actions">
+          <a class="button" href="#fundamentals" id="resume"><span>Start with ML basics</span> <span aria-hidden="true">→</span></a>
+          <a class="button secondary" href="#interview">Practice interview answers</a>
+        </div>
+      </div>
+      <a class="hero-rag" href="#visual-rag" aria-label="See how RAG answers a bid timeout question">
+        <div class="hero-flow-title"><span>RAG in one question</span><span aria-hidden="true">↗</span></div>
+        <div class="hero-flow-step"><span>Question</span><strong>“Why are bids timing out?”</strong></div>
+        <div class="hero-flow-step"><span>Retrieve</span><strong>Find the relevant runbook</strong></div>
+        <div class="hero-flow-step"><span>Generate</span><strong>Explain the checks and cite the source</strong></div>
+      </a>
+    </section>
+    <section class="review-path" aria-labelledby="review-title">
+      <div><h2 id="review-title">Short on time?</h2><p>Use these four stops for a first pass.</p></div>
+      <ol><li><a href="#fundamentals">ML vocabulary</a></li><li><a href="#visual-threshold">Precision and recall</a></li><li><a href="#rag">RAG and evidence</a></li><li><a href="#interview">Mock interview</a></li></ol>
+    </section>
+    <div class="chapters"><article class="chapter" id="fundamentals" aria-labelledby="fundamentals-title"><header><div class="chapter-group">Foundations</div><h2 id="fundamentals-title">Machine learning from first principles</h2><p>A model learns a rule from examples. The platform makes the data, training, and predictions reliable enough for other teams to use.</p></header><div class="lesson"><h3 id="fundamentals-the-five-words-to-know-first">The five words to know first</h3>
+<p>Think of a model that predicts whether an ad impression will receive a click. Each training row describes an impression. You already know most of the work needed to make that row trustworthy.</p>
+<div class="table-wrap" role="region" aria-label="Topic comparison table" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Term</th>
+  <th>Plain meaning</th>
+  <th>One ad example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Feature</strong></td>
+  <td>An input the model may use at prediction time</td>
+  <td>Device type, campaign, and the campaign’s click-through rate (CTR) over the prior hour</td>
+</tr>
+<tr>
+  <td><strong>Label</strong> or <strong>target</strong></td>
+  <td>The outcome you want to learn to predict</td>
+  <td><code>clicked = 1</code> if a click occurred within a defined window, otherwise <code>0</code> once that window has matured</td>
+</tr>
+<tr>
+  <td><strong>Model</strong></td>
+  <td>A learned function that turns inputs into an estimate</td>
+  <td>A logistic regression model maps the features to a click probability</td>
+</tr>
+<tr>
+  <td><strong>Training</strong></td>
+  <td>Use historical examples to fit the model</td>
+  <td>Estimate which inputs and combinations help explain clicks</td>
+</tr>
+<tr>
+  <td><strong>Inference</strong></td>
+  <td>Apply a trained model to new input</td>
+  <td>At auction time, take the current features and score the impression</td>
+</tr>
+</tbody>
+</table></div>
+<p>If the model returns <code>0.12</code>, it estimates a 12% probability. A separate business rule can use that score to rank candidates, make a decision, or feed an optimization step. For a calibrated model, many similar impressions scored near 0.12 should click roughly 12% of the time. Individual outcomes can still be 0 or 1.</p>
+<figure id="visual-lifecycle" class="ml-visual" data-stepper aria-labelledby="lifecycle-visual-title"><figcaption><strong id="lifecycle-visual-title">Follow one impression from training to inference</strong><p>Start with a labeled example, then follow the same feature contract into serving.</p></figcaption><div class="visual-canvas" id="lifecycle-frames"><div class="ml-frame"><div class="visual-flow"><div class="stage" data-active="true"><span>Historical inputs</span><strong>Campaign history</strong></div><div class="stage" data-active="false"><span>Outcome</span><strong>Clicked = 1</strong></div><div class="stage" data-active="false"><span>Model</span><strong>Unfitted</strong></div></div><p class="frame-caption">Build one row of features available when the auction was scored. Attach its mature outcome later.</p></div><div class="ml-frame" hidden><div class="visual-flow"><div class="stage" data-active="false"><span>Historical inputs</span><strong>Features</strong></div><div class="stage" data-active="true"><span>Training</span><strong>Fit on features and labels</strong></div><div class="stage" data-active="false"><span>Artifact</span><strong>Model v1</strong></div></div><p class="frame-caption">The training job estimates weights using historical examples and stores the fitted artifact.</p></div><div class="ml-frame" hidden><div class="visual-flow"><div class="stage" data-active="false"><span>Current inputs</span><strong>Features at auction time</strong></div><div class="stage" data-active="true"><span>Inference</span><strong>Model v1</strong></div><div class="stage" data-active="false"><span>Prediction</span><strong>Click probability 0.12</strong></div></div><p class="frame-caption">A new impression has current features. The model can score it before any click label exists.</p></div></div><div class="step-controls interactive-only" hidden><div class="step-meter"><progress value="1" max="3" aria-label="Walkthrough progress"></progress><span data-step-count>Step 1 of 3</span></div><div class="visual-actions" role="group" aria-label="Follow one impression from training to inference controls"><button type="button" data-next aria-controls="lifecycle-frames">Next step →</button><button class="secondary" type="button" data-back disabled>Back</button><button class="secondary" type="button" data-play>Play</button><button class="secondary" type="button" data-reset>Reset</button></div><p class="sr-only" data-step-status role="status"></p></div><noscript><ol><li>Build one row of features available when the auction was scored. Attach its mature outcome later.</li><li>The training job estimates weights using historical examples and stores the fitted artifact.</li><li>A new impression has current features. The model can score it before any click label exists.</li></ol></noscript></figure>
+<h3 id="fundamentals-match-the-task-to-the-output">Match the task to the output</h3>
+<div class="table-wrap" role="region" aria-label="Topic comparison table" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Task</th>
+  <th>What the model returns</th>
+  <th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Classification</strong></td>
+  <td>A category or scores for categories</td>
+  <td>Click or no click, sometimes with a probability</td>
+</tr>
+<tr>
+  <td><strong>Regression</strong></td>
+  <td>A numerical quantity</td>
+  <td>Predict revenue in dollars</td>
+</tr>
+<tr>
+  <td><strong>Forecasting</strong></td>
+  <td>Future values indexed by time</td>
+  <td>Predict impressions per hour tomorrow</td>
+</tr>
+<tr>
+  <td><strong>Ranking</strong></td>
+  <td>An order or scores used to create one</td>
+  <td>Order candidate ads by predicted relevance or expected value</td>
+</tr>
+<tr>
+  <td><strong>Clustering</strong></td>
+  <td>Groups based on similarity</td>
+  <td>Group publishers with similar traffic patterns</td>
+</tr>
+<tr>
+  <td><strong>Anomaly detection</strong></td>
+  <td>A score or flag for unusual behavior</td>
+  <td>Detect a spike in bid timeouts by region</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Supervised learning</strong> uses labeled examples. Classification and regression are common supervised tasks. <strong>Unsupervised learning</strong> looks for structure without labels, like grouping similar rows. <strong>Self-supervised learning</strong> derives training targets from the data itself, such as predicting the next token in text. <strong>Reinforcement learning</strong> learns actions from rewards and interactions over time. Early bids can affect later budget, which is one reason sequential decisions differ from scoring an isolated row. A <strong>contextual bandit</strong> is a simpler setup where you choose an action using its context and observe the reward for the chosen action. <a href="https://developers.google.com/machine-learning/crash-course">Google ML Crash Course</a>.</p>
+<h3 id="fundamentals-start-with-a-baseline">Start with a baseline</h3>
+<p>A <strong>baseline</strong> is a simple reference point. Sanity-check the model against a constant rate, a business rule, or the model already in production. If 30 of 1,000 mature examples clicked, the constant probability baseline is <code>0.03</code>. Evaluate alternatives on the same holdout and compare ranking, probability quality, and operational cost. A baseline can also be your fallback when input is unavailable.</p>
+<figure class="code-block"><figcaption><span>Python</span><button type="button" class="copy-code">Copy</button></figcaption><pre tabindex="0"><code class="language-python"><span class="c1"># 30 clicks across 1,000 impressions with mature labels.</span>
+<span class="n">clicks</span><span class="p">,</span> <span class="n">impressions</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">1000</span>
+<span class="n">baseline</span> <span class="o">=</span> <span class="n">clicks</span> <span class="o">/</span> <span class="n">impressions</span>
+<span class="k">assert</span> <span class="n">baseline</span> <span class="o">==</span> <span class="mf">0.03</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">baseline</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></figure>
+<p>Expected output is <code>3.0%</code>.</p>
+<blockquote>
+<p><strong>Say it in the interview.</strong> “I’d first define the prediction event, the inputs available at that time, and how we build a mature label. Then I’d compare a basic model with a baseline on a representative holdout.”</p>
+</blockquote>
+<section class="quiz" aria-labelledby="fundamentals-check"><h3 id="fundamentals-check">Quick check</h3><form class="quiz-form" data-chapter="fundamentals" data-correct="1" data-explanation="The click is an observed outcome. Build the label when its observation window has matured." hidden><fieldset><legend>An auction is scored at 09:10 and clicked at 09:11. What role can the click play?</legend><label><input type="radio" name="quiz-fundamentals" value="0" required><span>A feature available at 09:10</span></label><label><input type="radio" name="quiz-fundamentals" value="1" required><span>A label for the auction</span></label><label><input type="radio" name="quiz-fundamentals" value="2" required><span>The model’s probability</span></label></fieldset><div class="quiz-actions"><button type="submit">Check answer</button><p role="status"></p></div></form><details class="quiz-fallback"><summary>Show the answer</summary><p>An auction is scored at 09:10 and clicked at 09:11. What role can the click play?</p><p><strong>A label for the auction.</strong> The click is an observed outcome. Build the label when its observation window has matured.</p></details></section></div><footer class="chapter-footer"><button class="secondary mark-done" type="button" data-finish="fundamentals" aria-pressed="false">Mark chapter complete</button><a href="#training">Next · Training and models →</a></footer></article><article class="chapter" id="training" aria-labelledby="training-title"><header><div class="chapter-group">Foundations</div><h2 id="training-title">Training, models, and generalization</h2><p>Training adjusts the model to reduce a measurable error. Evaluation asks whether the learned pattern carries over to unseen data.</p></header><div class="lesson"><h3 id="training-what-actually-changes-in-training">What actually changes in training</h3>
+<p>A <strong>parameter</strong> is learned, such as a coefficient on a feature or a neural-network weight. A <strong>hyperparameter</strong> is chosen as part of the training setup, such as learning rate, tree depth, or regularization strength. A <strong>loss function</strong> measures how wrong a prediction is under the training objective. An <strong>optimizer</strong> uses that signal to update model weights. <strong>Gradient descent</strong> uses the slope of the loss to move the weights in a direction that should reduce it. The <strong>learning rate</strong> sets the step size. An <strong>epoch</strong> is a pass through the training data. A <strong>training batch</strong> is a group of examples processed together for a training step.</p>
+<p>For click prediction, logistic regression takes a weighted sum of the inputs and applies a <strong>sigmoid</strong>, which maps a real-valued score into a probability between 0 and 1. A score of 0 maps to 0.5. The probability can be calibrated and used at serving time. A threshold such as 0.5 is a decision policy you choose for a task.</p>
+<figure class="code-block"><figcaption><span>Python</span><button type="button" class="copy-code">Copy</button></figcaption><pre tabindex="0"><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">exp</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">predict_probability</span><span class="p">(</span><span class="n">weight</span><span class="p">,</span> <span class="n">prior_ctr</span><span class="p">,</span> <span class="n">bias</span><span class="p">):</span>
+    <span class="n">score</span> <span class="o">=</span> <span class="n">weight</span> <span class="o">*</span> <span class="n">prior_ctr</span> <span class="o">+</span> <span class="n">bias</span>
+    <span class="k">return</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">score</span><span class="p">))</span>
+
+<span class="k">assert</span> <span class="n">predict_probability</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="mf">0.5</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">predict_probability</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">))</span>
+</code></pre></figure>
+<p>Expected output is <code>0.5</code>. The weight and bias here are fixed for illustration. A real training job estimates them from labels.</p>
+<h3 id="training-a-small-model-family-map">A small model family map</h3>
+<div class="table-wrap" role="region" aria-label="Topic comparison table" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Model</th>
+  <th>Mental model</th>
+  <th>Where it helps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Linear regression</strong></td>
+  <td>Fit a weighted sum to predict a number</td>
+  <td>A first model for a numerical target</td>
+</tr>
+<tr>
+  <td><strong>Logistic regression</strong></td>
+  <td>Score with a weighted sum, then convert to a class probability</td>
+  <td>A transparent baseline for binary classification</td>
+</tr>
+<tr>
+  <td><strong>Decision tree</strong></td>
+  <td>Ask a sequence of learned yes/no questions</td>
+  <td>Capture interactions in tabular data</td>
+</tr>
+<tr>
+  <td><strong>Random forest</strong></td>
+  <td>Combine many independently varied trees</td>
+  <td>Make tree predictions less sensitive to a single training sample</td>
+</tr>
+<tr>
+  <td><strong>Gradient boosted trees</strong></td>
+  <td>Add trees in sequence to improve the loss</td>
+  <td>A strong option for structured features</td>
+</tr>
+<tr>
+  <td><strong>Neural network</strong></td>
+  <td>Stack layers of learned transformations</td>
+  <td>Text, images, embeddings, and complex feature interactions</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Regularization</strong> discourages excessive complexity. For example, L2 adds a cost for large weights. In deep learning, <strong>backpropagation</strong> computes gradients through the layers. A <strong>tensor</strong> is a multidimensional array. A training batch with 128 examples and 20 numeric features has shape <code>(128, 20)</code>. The batch axis often appears first.</p>
+<h3 id="training-split-the-data-before-tuning">Split the data before tuning</h3>
+<ul>
+<li><strong>Training</strong> fits weights and learns preprocessing such as medians or vocabulary.</li>
+<li><strong>Validation</strong> helps select a model, its hyperparameters, and thresholds.</li>
+<li><strong>Test</strong> is a final holdout for the chosen approach. Repeatedly choosing based on test results turns it into a tuning set.</li>
+<li><strong>Cross-validation</strong> rotates holdout folds during model selection. Use ordered splits for forecasting or drift-prone time series, and group by entity when repeated individuals would leak across folds.</li>
+<li><strong>Data leakage</strong> occurs when evaluation can use information unavailable in real use. Common paths include preprocessing on the full dataset, future events in historical features, duplicate rows across splits, or a field that indirectly encodes the label.</li>
+</ul>
+<p><strong>Overfitting</strong> means the model learns details specific to training that do not generalize. Look for a widening training/validation gap. Try simpler models, regularization, earlier stopping, or better data. <strong>Underfitting</strong> means the model fails to capture useful structure even in training. Check the signal and target definition before increasing model complexity. <a href="https://scikit-learn.org/stable/common_pitfalls.html">scikit-learn common pitfalls</a>.</p>
+<blockquote>
+<p><strong>Say it in the interview.</strong> “For ad events I’d start with a time-based split, fit preprocessing on training data only, and check point-in-time correctness and duplicate leakage before choosing a model.”</p>
+</blockquote>
+<section class="quiz" aria-labelledby="training-check"><h3 id="training-check">Quick check</h3><form class="quiz-form" data-chapter="training" data-correct="2" data-explanation="Fit preprocessing on training data and reuse the learned transformation elsewhere." hidden><fieldset><legend>When should you learn a median used to fill missing feature values?</legend><label><input type="radio" name="quiz-training" value="0" required><span>From all rows before splitting</span></label><label><input type="radio" name="quiz-training" value="1" required><span>From the final test set</span></label><label><input type="radio" name="quiz-training" value="2" required><span>From the training data</span></label></fieldset><div class="quiz-actions"><button type="submit">Check answer</button><p role="status"></p></div></form><details class="quiz-fallback"><summary>Show the answer</summary><p>When should you learn a median used to fill missing feature values?</p><p><strong>From the training data.</strong> Fit preprocessing on training data and reuse the learned transformation elsewhere.</p></details></section></div><footer class="chapter-footer"><button class="secondary mark-done" type="button" data-finish="training" aria-pressed="false">Mark chapter complete</button><a href="#metrics">Next · Evaluation metrics →</a></footer></article><article class="chapter" id="metrics" aria-labelledby="metrics-title"><header><div class="chapter-group">Foundations</div><h2 id="metrics-title">Metrics you can explain at a whiteboard</h2><p>A metric answers one question about predictions. State the trade-off and the denominator before interpreting the number.</p></header><div class="lesson"><h3 id="metrics-confusion-matrix-thresholds-and-rare-events">Confusion matrix, thresholds, and rare events</h3>
+<p>For a binary classifier, convert a model score to a positive prediction at a chosen <strong>threshold</strong>. A true positive (TP) is a predicted positive that was positive. A false positive (FP) is a false alarm. A false negative (FN) is a missed positive. A true negative (TN) is a correctly rejected negative.</p>
+<div class="table-wrap" role="region" aria-label="Topic comparison table" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Metric</th>
+  <th>Plain question</th>
+  <th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Accuracy</strong></td>
+  <td>What fraction did we classify correctly?</td>
+  <td><code>(TP + TN) / all examples</code></td>
+</tr>
+<tr>
+  <td><strong>Precision</strong></td>
+  <td>Of the predicted positives, how many were real?</td>
+  <td><code>TP / (TP + FP)</code></td>
+</tr>
+<tr>
+  <td><strong>Recall</strong></td>
+  <td>Of all real positives, how many did we catch?</td>
+  <td><code>TP / (TP + FN)</code></td>
+</tr>
+<tr>
+  <td><strong>F1</strong></td>
+  <td>How balanced are precision and recall?</td>
+  <td><code>2 × precision × recall / (precision + recall)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>For 1,000 events with 20 true positives in the data, calling everything negative gives 98% accuracy and zero recall. Choose metrics that reflect the cost of a miss or a false alarm. In a simple example with TP=8, FP=2, FN=12, TN=78, precision is 80% and recall is 40%. When a denominator is zero, document the convention and report the undefined case explicitly where appropriate. <a href="https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall">Google classification metrics</a>.</p>
+
+<figure id="visual-threshold" class="ml-visual" aria-labelledby="threshold-title">
+  <figcaption><strong id="threshold-title">Move the decision threshold</strong><p>Six sample impressions have known outcomes. See which ones your model flags as you change the threshold.</p></figcaption>
+  <div class="visual-canvas">
+    <div class="range-row interactive-only" hidden>
+      <label for="metric-threshold">Threshold <output id="threshold-value" for="metric-threshold">0.50</output></label>
+      <input type="range" id="metric-threshold" min="0" max="1" value="0.50" step="0.01">
+    </div>
+    <div class="score-list" aria-label="Example scores and actual clicks">
+      <span data-score="0.91" data-actual="true"><strong>0.91</strong><small>Clicked</small></span>
+      <span data-score="0.78" data-actual="false"><strong>0.78</strong><small>No click</small></span>
+      <span data-score="0.72" data-actual="true"><strong>0.72</strong><small>Clicked</small></span>
+      <span data-score="0.62" data-actual="false"><strong>0.62</strong><small>No click</small></span>
+      <span data-score="0.45" data-actual="true"><strong>0.45</strong><small>Clicked</small></span>
+      <span data-score="0.20" data-actual="false"><strong>0.20</strong><small>No click</small></span>
+    </div>
+    <p class="frame-caption" id="metric-breakdown" role="status">At 0.50, TP 2 · FP 2 · FN 1 · TN 1</p>
+    <dl class="metric-grid">
+      <div><dt>Precision</dt><dd data-metric="precision">50.0%</dd></div>
+      <div><dt>Recall</dt><dd data-metric="recall">66.7%</dd></div>
+      <div><dt>Accuracy</dt><dd data-metric="accuracy">50.0%</dd></div>
+    </dl>
+  </div>
+</figure>
+<h3 id="metrics-ranking-and-probability-quality">Ranking and probability quality</h3>
+<ul>
+<li><strong>ROC AUC</strong> summarizes ranking quality across thresholds from true-positive and false-positive rates. A useful intuition is the chance a random positive scores above a random negative, with ties getting partial credit.</li>
+<li><strong>Precision–recall curves</strong> show the trade-off for the positive class. For rare clicks or incidents, look at precision at the recall you need and report an appropriate summary, such as <strong>average precision</strong>. Compare across consistent datasets because the positive rate matters.</li>
+<li><strong>Log loss</strong> checks probability predictions and strongly penalizes confident wrong answers. For one event that clicked, predicting 0.8 incurs about 0.22 loss, while predicting 0.1 incurs about 2.30. <strong>Calibration</strong> compares predicted probabilities to observed rates, ideally sliced by relevant cohorts.</li>
+<li><strong>Recall@k</strong> measures the fraction of known relevant items appearing in the top k. <strong>Hit@k</strong> measures whether the top k contains at least one relevant item per query. <strong>NDCG@k</strong> rewards relevant items near the top and can use graded relevance.</li>
+<li><strong>MAE</strong> is average absolute error, in the original unit. <strong>RMSE</strong> squares errors before averaging and taking the root, so large errors have more influence. Specify how you handle missing values and outliers.</li>
+</ul>
+<h3 id="metrics-offline-quality-and-online-impact">Offline quality and online impact</h3>
+<p><strong>Offline evaluation</strong> uses known outcomes on historical held-out data. An <strong>A/B test</strong> assigns eligible traffic to control and treatment and measures actual impact. Agree on the randomization unit, metric, label maturity, guardrails, and stopping criteria before shipping. If ranking improves offline and business outcomes drop online, check data freshness, selection effects, calibration, traffic mix, and experiment validity. Measure CTR as clicks divided by impressions, then examine revenue, latency, and quality guardrails as needed.</p>
+<blockquote>
+<p><strong>Say it in the interview.</strong> “I’d use ranking and probability metrics on a time holdout, then run a controlled online experiment with latency and error guardrails. The right threshold depends on the cost of false positives and missed positives.”</p>
+</blockquote>
+<section class="quiz" aria-labelledby="metrics-check"><h3 id="metrics-check">Quick check</h3><form class="quiz-form" data-chapter="metrics" data-correct="0" data-explanation="Recall divides true positives by all actual positives, including the misses." hidden><fieldset><legend>Which metric asks how many actual clicks your classifier caught?</legend><label><input type="radio" name="quiz-metrics" value="0" required><span>Recall</span></label><label><input type="radio" name="quiz-metrics" value="1" required><span>Precision</span></label><label><input type="radio" name="quiz-metrics" value="2" required><span>Accuracy</span></label></fieldset><div class="quiz-actions"><button type="submit">Check answer</button><p role="status"></p></div></form><details class="quiz-fallback"><summary>Show the answer</summary><p>Which metric asks how many actual clicks your classifier caught?</p><p><strong>Recall.</strong> Recall divides true positives by all actual positives, including the misses.</p></details></section></div><footer class="chapter-footer"><button class="secondary mark-done" type="button" data-finish="metrics" aria-pressed="false">Mark chapter complete</button><a href="#llms">Next · LLMs and embeddings →</a></footer></article><article class="chapter" id="llms" aria-labelledby="llms-title"><header><div class="chapter-group">Generative AI and search</div><h2 id="llms-title">LLM concepts and embeddings</h2><p>A language model predicts tokens. An embedding model turns content into numeric vectors that a search system can compare.</p></header><div class="lesson"><h3 id="llms-tokens-transformers-and-generation">Tokens, transformers, and generation</h3>
+<p>A <strong>token</strong> is a fragment of text from the model’s vocabulary. Some words take several tokens. The <strong>context window</strong> is the limit on the token sequence a model can process in one request, subject to the serving setup. Budget space for input instructions, chat history, retrieved passages, and the output under that limit.</p>
+<p>A <strong>transformer</strong> is a neural-network architecture. <strong>Attention</strong> lets a model build a representation of a token using other relevant tokens, within its masking rules. A typical text-generating <strong>large language model</strong> (LLM) predicts the next token, adds it to the sequence, then repeats. <strong>Temperature</strong> adjusts how peaked the distribution is during sampling. Lower temperature generally makes sampling less varied. A language model can still output unsupported claims, commonly called <strong>hallucinations</strong>. <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>.</p>
+<ul>
+<li><strong>Prompting</strong> supplies instructions and examples for the current request.</li>
+<li><strong>Pretraining</strong> learns broad patterns from large corpora. <strong>Fine-tuning</strong> updates model weights for a target behavior, domain, or task. It requires data and an evaluation plan.</li>
+<li><strong>RAG</strong> brings relevant evidence into the request at inference time. Updating an index can expose newer documents without a model training run.</li>
+<li><strong>Tool calling</strong> asks an external program for a structured result or action through a defined interface. A trusted SQL tool can answer an exact aggregate when the source data and permissions allow it.</li>
+</ul>
+<p>Use the tool that matches the question. A runbook question might need retrieval and a cited explanation. An exact count of today’s timeouts should come from a trusted metric or query. If a system uses both, track which source supports the number.</p>
+<h3 id="llms-what-an-embedding-represents">What an embedding represents</h3>
+<p>An <strong>embedding</strong> is a vector, an ordered list of numbers learned to represent input. A text embedding model often places texts with related meanings closer together under a chosen similarity metric. Imagine a map of related phrases. Real embeddings have many dimensions, and the coordinates usually have no simple business names.</p>
+<p>For example, “bid requests are timing out” may be near “RTB gateway deadline exceeded,” even with different words. Exact error codes and IDs can still benefit from keyword matching. Use compatible query and document representations from the same embedding space and the similarity metric specified for the model. Keep the embedding model/version with stored vectors. A model change can require rebuilding the index. <a href="https://developers.google.com/machine-learning/crash-course/embeddings">Google ML Crash Course on embeddings</a>.</p>
+<h3 id="llms-parameters-that-matter-to-the-platform">Parameters that matter to the platform</h3>
+<p><strong>Prompt tokens</strong> are processed before generation. <strong>Time to first token</strong> (TTFT) includes waiting, prompt processing, and beginning the reply. <strong>Time per output token</strong> describes how quickly subsequent tokens appear. The <strong>KV cache</strong> stores attention-related keys and values so generation can reuse work. Long contexts and high concurrency can increase memory pressure. Streaming can improve perceived responsiveness while the full response still takes time.</p>
+<blockquote>
+<p><strong>Say it in the interview.</strong> “A generator writes the answer. An embedding model gives search a representation for matching. I’d version the embedding model and the index, then evaluate retrieval and generation separately.”</p>
+</blockquote>
+<section class="quiz" aria-labelledby="llms-check"><h3 id="llms-check">Quick check</h3><form class="quiz-form" data-chapter="llms" data-correct="0" data-explanation="The embedding model produces vectors that can be compared within a compatible embedding space." hidden><fieldset><legend>Which component creates a numeric representation for semantic matching?</legend><label><input type="radio" name="quiz-llms" value="0" required><span>The text embedding model</span></label><label><input type="radio" name="quiz-llms" value="1" required><span>The citation formatter</span></label><label><input type="radio" name="quiz-llms" value="2" required><span>The deployment scheduler</span></label></fieldset><div class="quiz-actions"><button type="submit">Check answer</button><p role="status"></p></div></form><details class="quiz-fallback"><summary>Show the answer</summary><p>Which component creates a numeric representation for semantic matching?</p><p><strong>The text embedding model.</strong> The embedding model produces vectors that can be compared within a compatible embedding space.</p></details></section></div><footer class="chapter-footer"><button class="secondary mark-done" type="button" data-finish="llms" aria-pressed="false">Mark chapter complete</button><a href="#vectors">Next · Vector databases →</a></footer></article><article class="chapter" id="vectors" aria-labelledby="vectors-title"><header><div class="chapter-group">Generative AI and search</div><h2 id="vectors-title">Vector databases and semantic search</h2><p>Vector search asks which items are closest to a query representation. A vector database stores those representations with the data needed to retrieve and manage them.</p></header><div class="lesson"><h3 id="vectors-from-a-query-to-neighbors">From a query to neighbors</h3>
+<p>A typical index record has a vector, a stable chunk ID, source text or a pointer, document version, permissions, and metadata such as region or timestamp. An <strong>exact nearest-neighbor</strong> search evaluates all eligible vectors and returns the true top k under the chosen metric. An <strong>approximate nearest-neighbor</strong> (ANN) index avoids testing every candidate. It trades some retrieval accuracy for performance. Filters, index tuning, and the data distribution can affect this trade-off.</p>
+<div class="table-wrap" role="region" aria-label="Topic comparison table" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Term</th>
+  <th>Plain meaning</th>
+  <th>What to measure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Cosine similarity</strong></td>
+  <td>Compare direction, using the dot product divided by vector lengths</td>
+  <td>Larger similarity generally ranks first</td>
+</tr>
+<tr>
+  <td><strong>Dot product</strong></td>
+  <td>Multiply matching coordinates and add</td>
+  <td>Can depend on both direction and magnitude</td>
+</tr>
+<tr>
+  <td><strong>Euclidean distance (L2)</strong></td>
+  <td>Straight-line distance between points</td>
+  <td>Smaller distance ranks first</td>
+</tr>
+<tr>
+  <td><strong>HNSW</strong> (hierarchical navigable small world)</td>
+  <td>Navigate a layered neighbor graph</td>
+  <td>Build cost, memory, query latency, recall</td>
+</tr>
+<tr>
+  <td><strong>IVF</strong> (inverted file index)</td>
+  <td>Route a query to promising groups of vectors</td>
+  <td>Search breadth and recall versus latency</td>
+</tr>
+<tr>
+  <td><strong>Metadata filter</strong></td>
+  <td>Restrict eligible rows by tenant, permissions, type, or date</td>
+  <td>Correctness and recall under real filter selectivity</td>
+</tr>
+</tbody>
+</table></div>
+<p>For unit-normalized nonzero vectors, cosine similarity equals the dot product, and ranking by Euclidean distance is equivalent. Metric direction matters. In pgvector, the cosine <strong>distance</strong> operator <code>&lt;=&gt;</code> returns distance, so sort ascending. pgvector supports exact and approximate search in PostgreSQL. A dedicated vector service is also an option. Compare operational needs with workload measurements before choosing. <a href="https://github.com/pgvector/pgvector">pgvector documentation</a>.</p>
+
+<figure id="visual-vector" class="ml-visual" aria-labelledby="vector-title">
+  <figcaption><strong id="vector-title">Change the query, see the neighbors change</strong><p>These are hand-made two-dimensional vectors. The exercise shows how cosine ranking responds to a different query.</p></figcaption>
+  <div class="visual-canvas">
+    <fieldset class="vector-options interactive-only" hidden>
+      <legend>Choose a sample query</legend>
+      <label><input type="radio" name="vector-query" value="timeout" checked> “Bids miss the deadline”</label>
+      <label><input type="radio" name="vector-query" value="billing"> “Where is my invoice?”</label>
+    </fieldset>
+    <p class="query-code">Query vector <code id="query-vector">[1, 0]</code></p>
+    <ol class="ranking-bars" id="ranking-bars" aria-label="Ranked candidate scores">
+      <li><strong>Timeout runbook</strong><span class="bar" style="--score:.970" aria-hidden="true"></span><span>0.970</span></li>
+      <li><strong>Delivery FAQ</strong><span class="bar" style="--score:.832" aria-hidden="true"></span><span>0.832</span></li>
+      <li><strong>Billing guide</strong><span class="bar" style="--score:0" aria-hidden="true"></span><span>0.000</span></li>
+    </ol>
+    <p class="sr-only" id="vector-summary" role="status"></p>
+  </div>
+</figure>
+<h3 id="vectors-try-exact-search-with-plain-python">Try exact search with plain Python</h3>
+<p>The coordinates below are made up for teaching. Larger first coordinates represent stronger alignment with our toy query. A production embedding model produces the vector.</p>
+<figure class="code-block"><figcaption><span>Python</span><button type="button" class="copy-code">Copy</button></figcaption><pre tabindex="0"><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cosine</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">left</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">left</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">right</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;expected nonempty vectors with the same dimension&quot;</span><span class="p">)</span>
+    <span class="n">norm_product</span> <span class="o">=</span> <span class="n">sqrt</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">left</span><span class="p">)</span> <span class="o">*</span> <span class="nb">sum</span><span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">right</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">norm_product</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;cosine is undefined for a zero vector&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="n">y</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">))</span> <span class="o">/</span> <span class="n">norm_product</span>
+
+<span class="n">query</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">candidates</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;timeout&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">&quot;delivery&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">&quot;billing&quot;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">)}</span>
+<span class="n">results</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">candidates</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">doc</span><span class="p">:</span> <span class="n">cosine</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">candidates</span><span class="p">[</span><span class="n">doc</span><span class="p">]),</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">results</span> <span class="o">==</span> <span class="p">[</span><span class="s2">&quot;timeout&quot;</span><span class="p">,</span> <span class="s2">&quot;delivery&quot;</span><span class="p">,</span> <span class="s2">&quot;billing&quot;</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+</code></pre></figure>
+<p>Expected output is <code>['timeout', 'delivery', 'billing']</code>.</p>
+<h3 id="vectors-hybrid-search-reranking-and-migrations">Hybrid search, reranking, and migrations</h3>
+<p><strong>Keyword search</strong> is strong for exact terms and IDs. <strong>Vector search</strong> helps when the question and article use different wording. <strong>Hybrid search</strong> combines candidates or ranks from both. <strong>Reranking</strong> uses a more expensive query–document relevance score on a small candidate set. It can improve top results with additional latency. Enforce access controls when choosing eligible documents and recheck what the model receives. <a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval">Azure information-retrieval guide</a>.</p>
+<p>When changing embedding versions, build a separate candidate index, replay document updates against it, compare retrieval on labeled queries, then switch the query encoder and index together. Keep rollback simple with a versioned alias. For ANN, compare <strong>ANN recall@k</strong> against exact vector neighbors. For user relevance, evaluate against judged relevant documents. These are two different reference sets.</p>
+<blockquote>
+<p><strong>Say it in the interview.</strong> “I’d start with exact search as a quality baseline. Then I’d benchmark an ANN index on latency, memory, and recall with real filters and the intended embedding model.”</p>
+</blockquote>
+<section class="quiz" aria-labelledby="vectors-check"><h3 id="vectors-check">Quick check</h3><form class="quiz-form" data-chapter="vectors" data-correct="1" data-explanation="Hybrid retrieval can retain exact code matches and find passages with related wording." hidden><fieldset><legend>The query contains an exact incident code and a paraphrased symptom. Which search is a natural starting point?</legend><label><input type="radio" name="quiz-vectors" value="0" required><span>Search keywords only</span></label><label><input type="radio" name="quiz-vectors" value="1" required><span>Combine keyword and vector results</span></label><label><input type="radio" name="quiz-vectors" value="2" required><span>Compare unrelated embedding versions</span></label></fieldset><div class="quiz-actions"><button type="submit">Check answer</button><p role="status"></p></div></form><details class="quiz-fallback"><summary>Show the answer</summary><p>The query contains an exact incident code and a paraphrased symptom. Which search is a natural starting point?</p><p><strong>Combine keyword and vector results.</strong> Hybrid retrieval can retain exact code matches and find passages with related wording.</p></details></section></div><footer class="chapter-footer"><button class="secondary mark-done" type="button" data-finish="vectors" aria-pressed="false">Mark chapter complete</button><a href="#rag">Next · RAG and grounding →</a></footer></article><article class="chapter" id="rag" aria-labelledby="rag-title"><header><div class="chapter-group">Generative AI and search</div><h2 id="rag-title">RAG from question to grounded answer</h2><p>Retrieval-augmented generation is an open-book workflow. The system fetches evidence for the current question and gives that evidence to an LLM to write the answer.</p></header><div class="lesson"><h3 id="rag-two-paths-to-draw">Two paths to draw</h3>
+<div class="table-wrap" role="region" aria-label="Topic comparison table" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Path</th>
+  <th>Steps</th>
+  <th>Main checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Indexing</strong></td>
+  <td>Ingest approved documents → split into chunks → embed chunks → write searchable entries and metadata</td>
+  <td>Source freshness, versions, deduplication, deletion, permissions</td>
+</tr>
+<tr>
+  <td><strong>Question answering</strong></td>
+  <td>Take question → retrieve eligible evidence → optionally rerank → assemble the prompt → generate and cite</td>
+  <td>Relevance, grounding, latency, authorized evidence, fallback</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>chunk</strong> is a searchable piece of a document. Chunk by meaningful boundaries such as headings or runbook steps. A little overlap can preserve information at boundaries, though it can duplicate evidence. Include source IDs and positions for citations. Index version and document version help reproduce what a request saw. A citation should point to evidence that supports the specific claim. <a href="https://papers.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html">Original RAG paper</a> · <a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview">Azure RAG architecture overview</a>.</p>
+<figure id="visual-rag" class="ml-visual" data-stepper aria-labelledby="rag-visual-title"><figcaption><strong id="rag-visual-title">Trace a bid-timeout question through RAG</strong><p>The first step happens ahead of time. The remaining steps run for a user question.</p></figcaption><div class="visual-canvas" id="rag-frames"><div class="ml-frame"><div class="visual-flow"><div class="stage" data-active="true"><span>Index</span><strong>Versioned runbook chunks</strong></div><div class="stage" data-active="false"><span>Metadata</span><strong>Source IDs and access</strong></div><div class="stage" data-active="false"><span>Search</span><strong>Keyword and vectors</strong></div></div><p class="frame-caption">Before the question arrives, index authorized documents in searchable chunks with versions and source IDs.</p></div><div class="ml-frame" hidden><div class="visual-flow"><div class="stage" data-active="true"><span>Question</span><strong>EU bid timeouts after rollout?</strong></div><div class="stage" data-active="false"><span>Retrieve</span><strong>A1 · timeout runbook</strong></div><div class="stage" data-active="false"><span>Rerank</span><strong>A1 ahead of the billing FAQ</strong></div></div><p class="frame-caption">Search eligible runbooks for the phrase and meaning. Rank the passages that best support an answer.</p></div><div class="ml-frame" hidden><div class="visual-flow"><div class="stage" data-active="false"><span>Evidence</span><strong>A1 and A2 excerpts</strong></div><div class="stage" data-active="true"><span>Generate</span><strong>Compare canary versus control</strong></div><div class="stage" data-active="false"><span>Cite</span><strong>[A1] [A2]</strong></div></div><p class="frame-caption">Build the prompt with the selected evidence. The answer cites the runbook for the check and the deploy guide for the rollback rule.</p></div><div class="ml-frame" hidden><div class="visual-flow"><div class="stage" data-active="true"><span>Evidence</span><strong>Missing or unauthorized</strong></div><div class="stage" data-active="false"><span>Decision</span><strong>Abstain or route</strong></div><div class="stage" data-active="false"><span>Signal</span><strong>Track empty retrieval</strong></div></div><p class="frame-caption">When supporting evidence is missing, say what is unknown. Avoid claiming a live incident cause.</p></div></div><div class="step-controls interactive-only" hidden><div class="step-meter"><progress value="1" max="4" aria-label="Walkthrough progress"></progress><span data-step-count>Step 1 of 4</span></div><div class="visual-actions" role="group" aria-label="Trace a bid-timeout question through RAG controls"><button type="button" data-next aria-controls="rag-frames">Next step →</button><button class="secondary" type="button" data-back disabled>Back</button><button class="secondary" type="button" data-play>Play</button><button class="secondary" type="button" data-reset>Reset</button></div><p class="sr-only" data-step-status role="status"></p></div><noscript><ol><li>Before the question arrives, index authorized documents in searchable chunks with versions and source IDs.</li><li>Search eligible runbooks for the phrase and meaning. Rank the passages that best support an answer.</li><li>Build the prompt with the selected evidence. The answer cites the runbook for the check and the deploy guide for the rollback rule.</li><li>When supporting evidence is missing, say what is unknown. Avoid claiming a live incident cause.</li></ol></noscript></figure>
+<h3 id="rag-worked-example-troubleshoot-bid-timeouts">Worked example · troubleshoot bid timeouts</h3>
+<p><strong>Question.</strong> “Bid requests started timing out in EU after the rollout. What should I check first?”</p>
+<div class="table-wrap" role="region" aria-label="Topic comparison table" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Synthetic source</th>
+  <th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>A1 · RTB timeout runbook</strong></td>
+  <td>Compare p99 and timeout rate across rollout versions in the affected region. Break down queue wait and upstream call time</td>
+</tr>
+<tr>
+  <td><strong>A2 · Deployment guide</strong></td>
+  <td>If the candidate breaches the rollback gate, pause the rollout and revert traffic to the previous version</td>
+</tr>
+<tr>
+  <td><strong>B1 · Billing FAQ</strong></td>
+  <td>How invoices are generated</td>
+</tr>
+</tbody>
+</table></div>
+<p>Expected evidence is A1 and optionally A2, assuming the user may access both. A grounded answer could be “Compare EU timeout rate and p99 for the candidate versus control, then inspect queue wait and upstream latency [A1]. If the documented gate is breached, pause or roll back [A2].” This is a synthetic practice scenario. A runbook answer describes the checks. A trusted telemetry query is needed to establish the current cause.</p>
+<h3 id="rag-evaluate-retrieval-answer-quality-and-operations-separately">Evaluate retrieval, answer quality, and operations separately</h3>
+<ol>
+<li><strong>Retrieval.</strong> Build labeled questions with known sources. If relevant chunks are {A1, A2} and top two are {A1, B1}, Recall@2 is 1/2, Precision@2 is 1/2, and this query has a hit. Measure by query type, including error code and paraphrase queries.</li>
+<li><strong>Generation.</strong> With the right evidence present, check factual correctness, whether every important claim is supported, citation validity, and whether the response abstains on unanswerable cases. Use human-reviewed examples and validate any automated rubric against them.</li>
+<li><strong>Operations.</strong> Track p95/p99, token usage and cost, document freshness, empty retrievals, and access-control correctness. Keep retrieval traces with versions and appropriate redaction.</li>
+</ol>
+<p>If the correct evidence is absent, inspect indexing, search queries, filters, and reranking. If the right evidence is present and the answer is wrong, inspect context assembly, conflicting versions, prompt instructions, and the model. If evidence is insufficient, return a bounded “insufficient evidence” result or route to an approved source. <a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval">Azure information-retrieval guide</a>.</p>
+<blockquote>
+<p><strong>Say it in the interview.</strong> “I’d separate indexing from serving, respect document permissions in retrieval, and build a labeled question set. I’d measure whether retrieval finds the evidence and whether the answer actually uses it.”</p>
+</blockquote>
+<section class="quiz" aria-labelledby="rag-check"><h3 id="rag-check">Quick check</h3><form class="quiz-form" data-chapter="rag" data-correct="1" data-explanation="The evidence reached the context. Check prompt assembly, source conflicts, and whether generation follows the evidence." hidden><fieldset><legend>The correct runbook is in the context, and the answer makes an unsupported claim. Where do you investigate first?</legend><label><input type="radio" name="quiz-rag" value="0" required><span>Only document ingestion</span></label><label><input type="radio" name="quiz-rag" value="1" required><span>Context assembly and generation</span></label><label><input type="radio" name="quiz-rag" value="2" required><span>The index’s vector dimension</span></label></fieldset><div class="quiz-actions"><button type="submit">Check answer</button><p role="status"></p></div></form><details class="quiz-fallback"><summary>Show the answer</summary><p>The correct runbook is in the context, and the answer makes an unsupported claim. Where do you investigate first?</p><p><strong>Context assembly and generation.</strong> The evidence reached the context. Check prompt assembly, source conflicts, and whether generation follows the evidence.</p></details></section></div><footer class="chapter-footer"><button class="secondary mark-done" type="button" data-finish="rag" aria-pressed="false">Mark chapter complete</button><a href="#platform">Next · Features and MLOps →</a></footer></article><article class="chapter" id="platform" aria-labelledby="platform-title"><header><div class="chapter-group">Platform engineering</div><h2 id="platform-title">Features, training pipelines, and MLOps</h2><p>Build training data like a replayable data product. Version the inputs, enforce the time cutoff, and make the output reproducible.</p></header><div class="lesson"><h3 id="platform-a-feature-is-a-data-contract">A feature is a data contract</h3>
+<p>A <strong>feature definition</strong> specifies an entity key, data type, calculation, time window, default, freshness requirement, and expected range. An <strong>offline store</strong> holds historical features for training and batch scoring. An <strong>online store</strong> serves features with low-latency keyed lookups. A <strong>feature store</strong> helps teams publish, reuse, and retrieve features with consistent definitions. A shared transform and a versioned interface may be enough for an early platform.</p>
+<p><strong>Training–serving skew</strong> is a difference between how inputs are produced for training and inference. Examples include cents versus dollars, a different null default, or offline backfills that make features look fresher than production. Log a suitable sample of serving input and compare with offline replay under the same version and cutoff. <a href="https://developers.google.com/machine-learning/guides/rules-of-ml">Google Rules of ML</a>.</p>
+<h3 id="platform-point-in-time-joins-and-delayed-labels">Point-in-time joins and delayed labels</h3>
+<p><strong>Event time</strong> is when something happened. <strong>Availability time</strong> is when the prediction system could use it. For an auction at 09:10, the historical feature join must respect both times where late arrivals matter. A click after the auction can become its label once the label window is complete. That click cannot become an input to the earlier prediction. <a href="https://docs.feast.dev/getting-started/concepts/point-in-time-joins">Feast point-in-time joins</a>.</p>
+<figure id="visual-asof" class="ml-visual" data-stepper aria-labelledby="asof-visual-title"><figcaption><strong id="asof-visual-title">Pick the feature snapshot available at prediction time</strong><p>The cutoff applies to both the feature window and when the snapshot was available.</p></figcaption><div class="visual-canvas" id="asof-frames"><div class="ml-frame"><div class="visual-flow"><div class="stage" data-active="false"><span>Window end</span><strong>09:09:50</strong></div><div class="stage" data-active="true"><span>v1 available</span><strong>09:09:55 · CTR 0.12</strong></div><div class="stage" data-active="false"><span>Prediction</span><strong>09:10:00</strong></div></div><p class="frame-caption">At prediction time, v1 exists and its feature window is within the freshness limit.</p></div><div class="ml-frame" hidden><div class="visual-flow"><div class="stage" data-active="false"><span>Same window</span><strong>09:09:50</strong></div><div class="stage" data-active="true"><span>v2 available</span><strong>09:10:06 · CTR 0.18</strong></div><div class="stage" data-active="false"><span>Prediction</span><strong>09:10:00</strong></div></div><p class="frame-caption">v2 has the same event-time cutoff. Its later availability time rules it out for the earlier prediction.</p></div><div class="ml-frame" hidden><div class="visual-flow"><div class="stage" data-active="true"><span>Offline replay</span><strong>Reconstruct 09:10:00</strong></div><div class="stage" data-active="false"><span>Eligible feature</span><strong>v1 · CTR 0.12</strong></div><div class="stage" data-active="false"><span>Later click</span><strong>Use as a label</strong></div></div><p class="frame-caption">Use the same available feature the online service could have seen. Attach the mature label separately.</p></div></div><div class="step-controls interactive-only" hidden><div class="step-meter"><progress value="1" max="3" aria-label="Walkthrough progress"></progress><span data-step-count>Step 1 of 3</span></div><div class="visual-actions" role="group" aria-label="Pick the feature snapshot available at prediction time controls"><button type="button" data-next aria-controls="asof-frames">Next step →</button><button class="secondary" type="button" data-back disabled>Back</button><button class="secondary" type="button" data-play>Play</button><button class="secondary" type="button" data-reset>Reset</button></div><p class="sr-only" data-step-status role="status"></p></div><noscript><ol><li>At prediction time, v1 exists and its feature window is within the freshness limit.</li><li>v2 has the same event-time cutoff. Its later availability time rules it out for the earlier prediction.</li><li>Use the same available feature the online service could have seen. Attach the mature label separately.</li></ol></noscript></figure>
+<figure class="code-block"><figcaption><span>Python</span><button type="button" class="copy-code">Copy</button></figcaption><pre tabindex="0"><code class="language-python"><span class="c1"># Each tuple contains (feature window end, available time, CTR).</span>
+<span class="c1"># Times are seconds after 09:00.</span>
+<span class="n">snapshots</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">540</span><span class="p">,</span> <span class="mi">545</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">),</span> <span class="p">(</span><span class="mi">590</span><span class="p">,</span> <span class="mi">595</span><span class="p">,</span> <span class="mf">0.12</span><span class="p">),</span> <span class="p">(</span><span class="mi">590</span><span class="p">,</span> <span class="mi">606</span><span class="p">,</span> <span class="mf">0.18</span><span class="p">)]</span>
+<span class="n">prediction_time</span> <span class="o">=</span> <span class="mi">600</span>
+<span class="n">eligible</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">snapshots</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">prediction_time</span> <span class="ow">and</span> <span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">prediction_time</span><span class="p">]</span>
+<span class="n">latest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">eligible</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">row</span><span class="p">:</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">latest</span> <span class="o">==</span> <span class="p">(</span><span class="mi">590</span><span class="p">,</span> <span class="mi">595</span><span class="p">,</span> <span class="mf">0.12</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">latest</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+</code></pre></figure>
+<p>Expected output is <code>0.12</code>. The later correction has the same window end and misses the availability cutoff. In production, use deterministic tie rules, apply freshness limits and defaults, and keep event and availability timestamps explicit.</p>
+<h3 id="platform-own-the-path-from-a-source-event-to-a-model-version">Own the path from a source event to a model version</h3>
+<div class="table-wrap" role="region" aria-label="Topic comparison table" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Component</th>
+  <th>What it owns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Kafka or event log</strong></td>
+  <td>Partitioned event ingestion and replay, with schema and offset ownership</td>
+</tr>
+<tr>
+  <td><strong>Spark or warehouse transforms</strong></td>
+  <td>Large aggregations, point-in-time joins, and versioned datasets</td>
+</tr>
+<tr>
+  <td><strong>Orchestrator</strong></td>
+  <td>A dependency graph of tasks, scheduling, retries, and backfill coordination</td>
+</tr>
+<tr>
+  <td><strong>Experiment tracking</strong></td>
+  <td>Run metrics, params, code version, data versions, and artifact locations</td>
+</tr>
+<tr>
+  <td><strong>Model registry</strong></td>
+  <td>Named model versions and the record of which version is approved or promoted</td>
+</tr>
+<tr>
+  <td><strong>Artifact storage</strong></td>
+  <td>Trained weights plus preprocessing and metadata needed for serving</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>MLOps</strong> means operating repeatable workflows to train, validate, deploy, monitor, and roll back models. A production training job should record dataset snapshot, feature definitions, timestamp cutoff, split rules, code commit, runtime, model config, and artifact version. Seeds support repeatability. Some distributed or GPU operations may remain nondeterministic. Make backfills and retries idempotent at the sink, and test rollbacks for the model and feature contract together. <a href="https://mlflow.org/docs/latest/ml/model-registry/">MLflow model registry</a>.</p>
+<blockquote>
+<p><strong>Say it in the interview.</strong> “I’d treat the training set as a versioned data product and keep both event and availability time. A model version points to its training snapshot and the feature contract we expect in production.”</p>
+</blockquote>
+<section class="quiz" aria-labelledby="platform-check"><h3 id="platform-check">Quick check</h3><form class="quiz-form" data-chapter="platform" data-correct="2" data-explanation="The feature’s availability time must also be within the original prediction cutoff." hidden><fieldset><legend>A correction for a 09:09 feature arrives at 09:11. Can an offline replay of 09:10 use it?</legend><label><input type="radio" name="quiz-platform" value="0" required><span>Yes, because the event time is before 09:10</span></label><label><input type="radio" name="quiz-platform" value="1" required><span>Yes, because the replay runs tomorrow</span></label><label><input type="radio" name="quiz-platform" value="2" required><span>No, it was unavailable at 09:10</span></label></fieldset><div class="quiz-actions"><button type="submit">Check answer</button><p role="status"></p></div></form><details class="quiz-fallback"><summary>Show the answer</summary><p>A correction for a 09:09 feature arrives at 09:11. Can an offline replay of 09:10 use it?</p><p><strong>No, it was unavailable at 09:10.</strong> The feature’s availability time must also be within the original prediction cutoff.</p></details></section></div><footer class="chapter-footer"><button class="secondary mark-done" type="button" data-finish="platform" aria-pressed="false">Mark chapter complete</button><a href="#serving">Next · Serving and monitoring →</a></footer></article><article class="chapter" id="serving" aria-labelledby="serving-title"><header><div class="chapter-group">Platform engineering</div><h2 id="serving-title">Serving, monitoring, and rollouts</h2><p>A model earns its place in production by staying useful under real latency, freshness, cost, and reliability constraints.</p></header><div class="lesson"><h3 id="serving-where-the-prediction-runs">Where the prediction runs</h3>
+<ul>
+<li><strong>Batch inference</strong> scores many rows on a schedule, such as tomorrow’s forecasts written to a table.</li>
+<li><strong>Online inference</strong> scores a request on demand, such as an auction decision. It needs timeouts, a latency budget, and a safe fallback.</li>
+<li><strong>Stream inference</strong> scores an event as part of a continuing stream, with decisions about ordering, lag, and replay.</li>
+<li><strong>Model server</strong> loads a trained artifact and executes prediction requests. NVIDIA Triton is one example. The wider platform still owns input validation, version compatibility, routing, observability, and rollback.</li>
+</ul>
+<p><strong>Dynamic batching</strong> groups compatible requests in a small time window so the model can use hardware more efficiently. Waiting for a batch increases queue time. Read p95/p99 and throughput together, and test under the expected traffic and shapes. In a sample 50 ms end-to-end budget, you might allow 12 ms for feature lookup, 5 ms for queueing, 18 ms for model work, and 15 ms for network and overhead. Budget individual stages and measure end-to-end latency directly. <a href="https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html">Triton batchers</a> · <a href="https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/metrics.html">Triton metrics</a>.</p>
+<h3 id="serving-what-to-monitor-and-where-to-look">What to monitor and where to look</h3>
+<div class="table-wrap" role="region" aria-label="Topic comparison table" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Signal</th>
+  <th>Meaning</th>
+  <th>First useful check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Latency and availability</strong></td>
+  <td>p50, p95 and p99, errors, saturation, timeouts</td>
+  <td>Compare versions and split network, features, queue, and compute</td>
+</tr>
+<tr>
+  <td><strong>Feature freshness</strong></td>
+  <td>How old the feature is when used</td>
+  <td>Trace event-time lag, writes, cache, and latest successful job</td>
+</tr>
+<tr>
+  <td><strong>Data drift</strong></td>
+  <td>The input distribution changes</td>
+  <td>Compare cohorts and check schema or upstream rollout</td>
+</tr>
+<tr>
+  <td><strong>Prediction drift</strong></td>
+  <td>The output score distribution changes</td>
+  <td>Check traffic composition, feature parity, and model version</td>
+</tr>
+<tr>
+  <td><strong>Concept drift</strong></td>
+  <td>The relationship between inputs and outcome changes</td>
+  <td>Compare quality on mature labeled cohorts</td>
+</tr>
+<tr>
+  <td><strong>Model quality</strong></td>
+  <td>Ranking, calibration, and useful outcomes</td>
+  <td>Join scores to mature labels, monitor by slice, compare with baseline</td>
+</tr>
+</tbody>
+</table></div>
+<p>Distribution changes can occur while quality stays healthy. Delayed labels mean production accuracy cannot always be computed immediately. Monitor leading indicators now and join outcomes later. <strong>SLO</strong> means service-level objective, a measurable reliability target such as p99 below 50 ms for eligible requests. <a href="https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring">Google production ML monitoring</a>.</p>
+<h3 id="serving-release-safely">Release safely</h3>
+<p><strong>Shadow</strong> sends a copy of traffic to a candidate while the current model still drives the decision. <strong>Canary</strong> serves the candidate to a small controlled share of real traffic. <strong>A/B tests</strong> compare outcomes on assigned cohorts. Define promotion and rollback criteria, preserve model and feature versions, and make switching back fast. For a cold-start spike, inspect warm-up, container readiness, per-model queues, and autoscaling before changing the model.</p>
+<blockquote>
+<p><strong>Say it in the interview.</strong> “I’d make the rollout reversible and use versioned metrics. If p99 jumps after release, I’d compare control and canary, measure each stage, and roll back if an agreed guardrail is breached.”</p>
+</blockquote>
+<section class="quiz" aria-labelledby="serving-check"><h3 id="serving-check">Quick check</h3><form class="quiz-form" data-chapter="serving" data-correct="0" data-explanation="Batching can trade queue delay for higher throughput. Measure stage-level latency before tuning." hidden><fieldset><legend>After enabling batching, throughput rises but p99 breaks the SLO. Which signal should you inspect?</legend><label><input type="radio" name="quiz-serving" value="0" required><span>Queue wait by model and batch size</span></label><label><input type="radio" name="quiz-serving" value="1" required><span>Only model size on disk</span></label><label><input type="radio" name="quiz-serving" value="2" required><span>Only the number of training epochs</span></label></fieldset><div class="quiz-actions"><button type="submit">Check answer</button><p role="status"></p></div></form><details class="quiz-fallback"><summary>Show the answer</summary><p>After enabling batching, throughput rises but p99 breaks the SLO. Which signal should you inspect?</p><p><strong>Queue wait by model and batch size.</strong> Batching can trade queue delay for higher throughput. Measure stage-level latency before tuning.</p></details></section></div><footer class="chapter-footer"><button class="secondary mark-done" type="button" data-finish="serving" aria-pressed="false">Mark chapter complete</button><a href="#interview">Next · Practice questions →</a></footer></article><article class="chapter" id="interview" aria-labelledby="interview-title"><header><div class="chapter-group">Interview prep</div><h2 id="interview-title">Senior ML platform interview practice</h2><p>Use the job posting to set priorities. The role’s published responsibilities guide these practice prompts.</p></header><div class="lesson"><h3 id="interview-where-your-data-engineering-experience-transfers">Where your data engineering experience transfers</h3>
+<p>PubMatic’s Pune role description includes scalable ingestion, feature engineering, training and inference, observability, reproducibility, and examples such as bidstream troubleshooting with RAG. It also lists Spark, Kafka, Snowflake, experiment tracking, and exposure to Triton inference. Bring two real project examples. In each, explain the failure mode, the signal that identified it, the change you owned, and the measured effect. Then explain what changes when features feed a live model. <a href="https://pubmatic.com/job/?gh_jid=5157318008">PubMatic role posting</a>.</p>
+<div class="table-wrap" role="region" aria-label="Topic comparison table" tabindex="0"><table>
+<thead>
+<tr>
+  <th>If you have built…</th>
+  <th>Connect it to ML platform work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Streaming ETL</td>
+  <td>Event-time features, backfill, deduplication, and point-in-time training joins</td>
+</tr>
+<tr>
+  <td>Data quality checks</td>
+  <td>Schema validation, feature freshness, null rates, and parity checks</td>
+</tr>
+<tr>
+  <td>CI/CD and orchestration</td>
+  <td>Versioned training pipelines, artifact validation, promotion, and rollback</td>
+</tr>
+<tr>
+  <td>Incident observability</td>
+  <td>Per-version feature lag, request p99, model quality as labels mature</td>
+</tr>
+<tr>
+  <td>Search or data catalogs</td>
+  <td>Document ingestion, permission-aware search, reindexing, source lineage</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="interview-questions-to-answer-aloud">Questions to answer aloud</h3>
+<details><summary>What is RAG, in 30 seconds?</summary>
+
+<p>RAG retrieves relevant source passages for the current question and supplies them to an LLM before it generates a response. I would build approved document ingestion and a versioned search index, then evaluate retrieval recall, answer groundedness, and latency separately.</p>
+</details>
+
+<details><summary>What is a vector database and when would you use one?</summary>
+
+<p>It stores numeric representations and searches for nearby items. I would use it to retrieve semantically similar runbook passages when troubleshooting questions use different wording. I’d keep metadata and permission checks, test keyword search for exact codes, and benchmark measured ANN recall against an exact baseline.</p>
+</details>
+
+<details><summary>How do you prevent training data leakage?</summary>
+
+<p>Define a prediction cutoff, join features available by that cutoff, fit transformations on training data only, and split by time or entity as needed. Build labels after the outcome window has matured. Test replay with a late correction to make sure it stays out of an earlier feature row.</p>
+</details>
+
+<details><summary>High accuracy and low recall. What could explain it?</summary>
+
+<p>A rare positive label makes it easy to look good on accuracy by predicting negatives. I’d inspect the confusion matrix at the chosen threshold, review precision and recall, and set a decision threshold based on the relative costs of missed positives and false alarms.</p>
+</details>
+
+<details><summary>What is the difference between skew and drift?</summary>
+
+<p>Training-serving skew can come from inconsistent processing or default values across environments. Drift is a change over time in inputs, predictions, or the relationship with the label. I’d compare sampled production features with offline replay to isolate skew and track distributions and mature quality by cohort to investigate drift.</p>
+</details>
+
+<details><summary>When would you use RAG, prompting, or fine-tuning?</summary>
+
+<p>Use prompting to provide a clear task and format. Use RAG when up-to-date or private evidence must be supplied for each question. Consider fine-tuning when you have examples of the behavior you want the model to learn. Evaluate each intervention against a baseline with relevant cost and quality metrics.</p>
+</details>
+
+<details><summary>How would you optimize GPU serving?</summary>
+
+<p>Break latency into upstream lookup, queue, model execution, and network. Measure GPU and batch utilization. Try a bounded batching delay if the model supports it, then check p99 and throughput under representative loads. A larger batch that breaks the SLO is a regression for online serving.</p>
+</details>
+
+<details><summary>A new release drops click quality. What do you do?</summary>
+
+<p>Check that outcomes are mature and compare equivalent canary and control traffic. Look at feature parity, model/config versions, calibration, and cohort mix. Follow the rollback policy if the guardrail fails, preserve traces, and reproduce the bad decision path offline before promoting a fix.</p>
+</details>
+
+<h3 id="interview-mock-design-serve-a-click-probability">Mock design · serve a click probability</h3>
+<p><strong>Prompt.</strong> Design a per-auction click predictor. Use a hypothetical 50 ms p99 budget, mature labels arriving up to 24 hours later, and a one-hour campaign CTR feature. State how you build it, serve it, and recover from a bad release.</p>
+<p><strong>Example.</strong> At 09:10 UTC, the available feature is CTR 0.12. A correction with CTR 0.18 arrives at 09:10:06 for the same historical window. The auction clicked at 09:11.</p>
+<p><strong>Expected decisions.</strong> Serve and replay the 09:10 request with feature 0.12. The correction can affect later requests that satisfy freshness and version rules. The 09:11 event can become the positive label. The feature value is an input. The model produces its own score.</p>
+<details><summary>Worked answer · production design</summary>
+
+<ol>
+<li>Ingest bid events and click events with stable IDs and timestamps. Keep immutable history for replay and define the label window and deduplication.</li>
+<li>Build historical features based on availability at each auction. Validate one row per training event, test time splits and late arrivals, and store the feature contract with data and model versions.</li>
+<li>Materialize online features and score using a compatible model. Use explicit freshness, timeouts, and fallback. Instrument stage latency and the model version.</li>
+<li>Shadow, canary, and measure against control. Track immediate health, then operational and quality signals once labels mature. Roll back routing and versioned features if a compatibility gate fails.</li>
+</ol>
+</details>
+
+<h3 id="interview-mock-design-build-a-bidstream-runbook-assistant">Mock design · build a bidstream runbook assistant</h3>
+<p><strong>Prompt.</strong> Design a RAG assistant for on-call engineers. It answers “What should I check for gateway timeout code E42 after a deploy?” with citations. Some runbooks are restricted. You need a safe response when evidence is missing.</p>
+<p><strong>Expected decisions.</strong> Retrieve authorized evidence only, retain the exact code in search, cite supporting paragraphs, and distinguish runbook guidance from current telemetry. Use abstention when eligible evidence is missing. Measure Recall@k against judged sources, citation support, latency, and permission handling.</p>
+<details><summary>Worked answer · retrieval and evaluation</summary>
+
+<p>Ingest approved versioned runbooks. Split by headings, bind source IDs and permissions, produce embeddings, and index text and vectors. At request time, enforce authorization, combine keyword matches for E42 with semantic retrieval, rerank within a latency budget, and send the most relevant excerpts to the generator. Validate citations and avoid inventing a live incident cause from generic text. Track versions and evaluation traces with redaction. Run exact-code, paraphrase, stale document, unauthorized source, and unanswerable tests before promotion.</p>
+</details>
+
+<section class="quiz" aria-labelledby="interview-check"><h3 id="interview-check">Quick check</h3><form class="quiz-form" data-chapter="interview" data-correct="1" data-explanation="A suitable randomized comparison and mature outcomes help measure the effect of the release." hidden><fieldset><legend>You need to detect whether a model release changed online results. Which evidence helps most?</legend><label><input type="radio" name="quiz-interview" value="0" required><span>One unlabeled request</span></label><label><input type="radio" name="quiz-interview" value="1" required><span>Mature outcomes from an eligible control and treatment</span></label><label><input type="radio" name="quiz-interview" value="2" required><span>Training loss on the latest batch</span></label></fieldset><div class="quiz-actions"><button type="submit">Check answer</button><p role="status"></p></div></form><details class="quiz-fallback"><summary>Show the answer</summary><p>You need to detect whether a model release changed online results. Which evidence helps most?</p><p><strong>Mature outcomes from an eligible control and treatment.</strong> A suitable randomized comparison and mature outcomes help measure the effect of the release.</p></details></section></div><footer class="chapter-footer"><button class="secondary mark-done" type="button" data-finish="interview" aria-pressed="false">Mark chapter complete</button><a href="#glossary">Next · Glossary and sources →</a></footer></article><article class="chapter" id="glossary" aria-labelledby="glossary-title"><header><div class="chapter-group">Interview prep</div><h2 id="glossary-title">Glossary and reading guide</h2><p>Look up a term here, then return to the chapter when you want an example or interview answer.</p></header><div class="lesson"><h3 id="glossary-one-line-glossary">One-line glossary</h3>
+<div class="table-wrap" role="region" aria-label="Topic comparison table" tabindex="0"><table>
+<thead>
+<tr>
+  <th>Term</th>
+  <th>Meaning you can say aloud</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>API</td>
+  <td>A contract for how code sends a request and gets a response</td>
+</tr>
+<tr>
+  <td>Artifact</td>
+  <td>Material produced by a run, such as model weights or a preprocessing file</td>
+</tr>
+<tr>
+  <td>Baseline</td>
+  <td>Simple reference result that a candidate should beat</td>
+</tr>
+<tr>
+  <td>Batch</td>
+  <td>A group of rows or requests processed together</td>
+</tr>
+<tr>
+  <td>Bias / variance</td>
+  <td>Bias is systematic error from simplifying assumptions. Variance is sensitivity to the training sample</td>
+</tr>
+<tr>
+  <td>Calibration</td>
+  <td>Whether events predicted at probability p happen about p of the time</td>
+</tr>
+<tr>
+  <td>Chunk</td>
+  <td>A searchable section of a document</td>
+</tr>
+<tr>
+  <td>Concept drift</td>
+  <td>A change in how features relate to the outcome</td>
+</tr>
+<tr>
+  <td>Context window</td>
+  <td>The token sequence length a model can handle under its serving configuration</td>
+</tr>
+<tr>
+  <td>Embedding</td>
+  <td>Learned numeric representation used for similarity</td>
+</tr>
+<tr>
+  <td>Epoch</td>
+  <td>One pass through training data</td>
+</tr>
+<tr>
+  <td>Feature / label</td>
+  <td>Available input / outcome used to train or evaluate</td>
+</tr>
+<tr>
+  <td>Feature store</td>
+  <td>Shared management and retrieval of feature definitions and values</td>
+</tr>
+<tr>
+  <td>Groundedness</td>
+  <td>How well the answer’s claims are supported by available evidence</td>
+</tr>
+<tr>
+  <td>Hyperparameter</td>
+  <td>Training or model setting selected outside weight fitting</td>
+</tr>
+<tr>
+  <td>Inference</td>
+  <td>Use a trained model to make predictions on new data</td>
+</tr>
+<tr>
+  <td>Lineage</td>
+  <td>The chain from a result back to data, code, and configurations</td>
+</tr>
+<tr>
+  <td>Loss</td>
+  <td>Numeric training error that an optimizer tries to reduce</td>
+</tr>
+<tr>
+  <td>MLOps</td>
+  <td>Practices and tooling for operating the ML lifecycle reliably</td>
+</tr>
+<tr>
+  <td>ANN</td>
+  <td>Search that trades exact nearest neighbors for a faster result</td>
+</tr>
+<tr>
+  <td>p99</td>
+  <td>Latency at or below which roughly 99% of measured requests fall</td>
+</tr>
+<tr>
+  <td>Point-in-time join</td>
+  <td>A join that reconstructs features as they could be known when making the prediction</td>
+</tr>
+<tr>
+  <td>RAG</td>
+  <td>Retrieve source evidence and provide it as context for a generated answer</td>
+</tr>
+<tr>
+  <td>Reranking</td>
+  <td>Rescore first-pass candidates to move the strongest evidence up</td>
+</tr>
+<tr>
+  <td>Rollback</td>
+  <td>Restore the previous known-good serving configuration</td>
+</tr>
+<tr>
+  <td>Skew</td>
+  <td>A mismatch, such as a difference between training and serving transforms</td>
+</tr>
+<tr>
+  <td>SLO</td>
+  <td>A measurable service objective, such as a latency target</td>
+</tr>
+<tr>
+  <td>Token</td>
+  <td>Unit of model input/output, often a fragment of a word</td>
+</tr>
+<tr>
+  <td>Vector index</td>
+  <td>Structure that helps search vectors efficiently</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="glossary-an-interview-review-you-can-do-in-one-sitting">An interview review you can do in one sitting</h3>
+<ol>
+<li><strong>Learn the basic vocabulary.</strong> Explain feature, label, model, training, and inference with one click-prediction row.</li>
+<li><strong>Work a small metric example.</strong> Move the threshold in the metrics chapter, then explain what changed in precision and recall.</li>
+<li><strong>Sketch RAG.</strong> Draw the indexing and query lanes, tell a short runbook story, and state how you measure evidence retrieval and the final answer.</li>
+<li><strong>Practice a platform answer.</strong> Draw the feature cutoff, describe a reversible rollout, and tell one project story using your real metrics.</li>
+</ol>
+<h3 id="glossary-primary-sources">Primary sources</h3>
+<ul>
+<li>Core concepts, metrics, embeddings, and production pitfalls. <a href="https://developers.google.com/machine-learning/crash-course">Google ML Crash Course</a> · <a href="https://scikit-learn.org/stable/common_pitfalls.html">scikit-learn common pitfalls</a>.</li>
+<li>Retrieval models and production search design. <a href="https://papers.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html">RAG paper</a> · <a href="https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview">Azure RAG architecture</a> · <a href="https://github.com/pgvector/pgvector">pgvector</a>.</li>
+<li>Time-correct features, artifact tracking, and inference deployment. <a href="https://docs.feast.dev/getting-started/concepts/point-in-time-joins">Feast</a> · <a href="https://mlflow.org/docs/latest/ml/model-registry/">MLflow</a> · <a href="https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html">NVIDIA Triton</a>.</li>
+<li>Role context for the interview exercises. <a href="https://pubmatic.com/job/?gh_jid=5157318008">PubMatic Senior Machine Learning Platform Engineer</a>. Most examples are synthetic and are labeled as examples; the practice prompts reflect our reading of the job responsibilities.</li>
+</ul>
+</div></article></div>
+    <footer class="site-footer"><a href="#top">Back to top ↑</a> <a href="/python/">Python Handbook</a></footer>
+  </main>
+</div>
+<script type="application/json" id="search-index">[{"id": "fundamentals", "title": "Machine learning from first principles", "chapter": "Machine learning from first principles", "text": "A model learns a rule from examples. The platform makes the data, training, and predictions reliable enough for other teams to use. ML fundamentals"}, {"id": "fundamentals-the-five-words-to-know-first", "title": "The five words to know first", "chapter": "Machine learning from first principles", "text": "Think of a model that predicts whether an ad impression will receive a click. Each training row describes an impression. You already know most of the work needed to make that row trustworthy. Term Plain meaning One ad example Feature An input the model may use at prediction time Device type, campaign, and the campaign’s click-through rate (CTR) over the prior hour Label or target The outcome you want to learn to predict clicked = 1 if a click occurred within a defined window, otherwise 0 once that window has matured Model A learned function that turns inputs into an estimate A logistic regression model maps the features to a click probability Training Use historical examples to fit the model Estimate which inputs and combinations help explain clicks Inference Apply a trained model to new input At auction time, take the current features and score the impression If the model returns 0.12 , it estimates a 12% probability. A separate business rule can use that score to rank candidates, make a decision, or feed an optimization step. For a calibrated model, many similar impressions scored near 0.12 should click roughly 12% of the time. Individual outcomes can still be 0 or 1."}, {"id": "fundamentals-match-the-task-to-the-output", "title": "Match the task to the output", "chapter": "Machine learning from first principles", "text": "Task What the model returns Example Classification A category or scores for categories Click or no click, sometimes with a probability Regression A numerical quantity Predict revenue in dollars Forecasting Future values indexed by time Predict impressions per hour tomorrow Ranking An order or scores used to create one Order candidate ads by predicted relevance or expected value Clustering Groups based on similarity Group publishers with similar traffic patterns Anomaly detection A score or flag for unusual behavior Detect a spike in bid timeouts by region Supervised learning uses labeled examples. Classification and regression are common supervised tasks. Unsupervised learning looks for structure without labels, like grouping similar rows. Self-supervised learning derives training targets from the data itself, such as predicting the next token in text. Reinforcement learning learns actions from rewards and interactions over time. Early bids can affect later budget, which is one reason sequential decisions differ from scoring an isolated row. A contextual bandit is a simpler setup where you choose an action using its context and observe the reward for the chosen action. Google ML Crash Course ."}, {"id": "fundamentals-start-with-a-baseline", "title": "Start with a baseline", "chapter": "Machine learning from first principles", "text": "A baseline is a simple reference point. Sanity-check the model against a constant rate, a business rule, or the model already in production. If 30 of 1,000 mature examples clicked, the constant probability baseline is 0.03 . Evaluate alternatives on the same holdout and compare ranking, probability quality, and operational cost. A baseline can also be your fallback when input is unavailable. Python Copy # 30 clicks across 1,000 impressions with mature labels. clicks , impressions = 30 , 1000 baseline = clicks / impressions assert baseline == 0.03 print ( f \" { baseline : .1% } \" ) Expected output is 3.0% . Say it in the interview. “I’d first define the prediction event, the inputs available at that time, and how we build a mature label. Then I’d compare a basic model with a baseline on a representative holdout.”"}, {"id": "training", "title": "Training, models, and generalization", "chapter": "Training, models, and generalization", "text": "Training adjusts the model to reduce a measurable error. Evaluation asks whether the learned pattern carries over to unseen data. Training and models"}, {"id": "training-what-actually-changes-in-training", "title": "What actually changes in training", "chapter": "Training, models, and generalization", "text": "A parameter is learned, such as a coefficient on a feature or a neural-network weight. A hyperparameter is chosen as part of the training setup, such as learning rate, tree depth, or regularization strength. A loss function measures how wrong a prediction is under the training objective. An optimizer uses that signal to update model weights. Gradient descent uses the slope of the loss to move the weights in a direction that should reduce it. The learning rate sets the step size. An epoch is a pass through the training data. A training batch is a group of examples processed together for a training step. For click prediction, logistic regression takes a weighted sum of the inputs and applies a sigmoid , which maps a real-valued score into a probability between 0 and 1. A score of 0 maps to 0.5. The probability can be calibrated and used at serving time. A threshold such as 0.5 is a decision policy you choose for a task. Python Copy from math import exp def predict_probability ( weight , prior_ctr , bias ): score = weight * prior_ctr + bias return 1 / ( 1 + exp ( - score )) assert predict_probability ( 10 , 0.2 , - 2 ) == 0.5 print ( predict_probability ( 10 , 0.2 , - 2 )) Expected output is 0.5 . The weight and bias here are fixed for illustration. A real training job estimates them from labels."}, {"id": "training-a-small-model-family-map", "title": "A small model family map", "chapter": "Training, models, and generalization", "text": "Model Mental model Where it helps Linear regression Fit a weighted sum to predict a number A first model for a numerical target Logistic regression Score with a weighted sum, then convert to a class probability A transparent baseline for binary classification Decision tree Ask a sequence of learned yes/no questions Capture interactions in tabular data Random forest Combine many independently varied trees Make tree predictions less sensitive to a single training sample Gradient boosted trees Add trees in sequence to improve the loss A strong option for structured features Neural network Stack layers of learned transformations Text, images, embeddings, and complex feature interactions Regularization discourages excessive complexity. For example, L2 adds a cost for large weights. In deep learning, backpropagation computes gradients through the layers. A tensor is a multidimensional array. A training batch with 128 examples and 20 numeric features has shape (128, 20) . The batch axis often appears first."}, {"id": "training-split-the-data-before-tuning", "title": "Split the data before tuning", "chapter": "Training, models, and generalization", "text": "Training fits weights and learns preprocessing such as medians or vocabulary. Validation helps select a model, its hyperparameters, and thresholds. Test is a final holdout for the chosen approach. Repeatedly choosing based on test results turns it into a tuning set. Cross-validation rotates holdout folds during model selection. Use ordered splits for forecasting or drift-prone time series, and group by entity when repeated individuals would leak across folds. Data leakage occurs when evaluation can use information unavailable in real use. Common paths include preprocessing on the full dataset, future events in historical features, duplicate rows across splits, or a field that indirectly encodes the label. Overfitting means the model learns details specific to training that do not generalize. Look for a widening training/validation gap. Try simpler models, regularization, earlier stopping, or better data. Underfitting means the model fails to capture useful structure even in training. Check the signal and target definition before increasing model complexity. scikit-learn common pitfalls . Say it in the interview. “For ad events I’d start with a time-based split, fit preprocessing on training data only, and check point-in-time correctness and duplicate leakage before choosing a model.”"}, {"id": "metrics", "title": "Metrics you can explain at a whiteboard", "chapter": "Metrics you can explain at a whiteboard", "text": "A metric answers one question about predictions. State the trade-off and the denominator before interpreting the number. Evaluation metrics"}, {"id": "metrics-confusion-matrix-thresholds-and-rare-events", "title": "Confusion matrix, thresholds, and rare events", "chapter": "Metrics you can explain at a whiteboard", "text": "For a binary classifier, convert a model score to a positive prediction at a chosen threshold . A true positive (TP) is a predicted positive that was positive. A false positive (FP) is a false alarm. A false negative (FN) is a missed positive. A true negative (TN) is a correctly rejected negative. Metric Plain question Formula Accuracy What fraction did we classify correctly? (TP + TN) / all examples Precision Of the predicted positives, how many were real? TP / (TP + FP) Recall Of all real positives, how many did we catch? TP / (TP + FN) F1 How balanced are precision and recall? 2 × precision × recall / (precision + recall) For 1,000 events with 20 true positives in the data, calling everything negative gives 98% accuracy and zero recall. Choose metrics that reflect the cost of a miss or a false alarm. In a simple example with TP=8, FP=2, FN=12, TN=78, precision is 80% and recall is 40%. When a denominator is zero, document the convention and report the undefined case explicitly where appropriate. Google classification metrics ."}, {"id": "metrics-ranking-and-probability-quality", "title": "Ranking and probability quality", "chapter": "Metrics you can explain at a whiteboard", "text": "ROC AUC summarizes ranking quality across thresholds from true-positive and false-positive rates. A useful intuition is the chance a random positive scores above a random negative, with ties getting partial credit. Precision–recall curves show the trade-off for the positive class. For rare clicks or incidents, look at precision at the recall you need and report an appropriate summary, such as average precision . Compare across consistent datasets because the positive rate matters. Log loss checks probability predictions and strongly penalizes confident wrong answers. For one event that clicked, predicting 0.8 incurs about 0.22 loss, while predicting 0.1 incurs about 2.30. Calibration compares predicted probabilities to observed rates, ideally sliced by relevant cohorts. Recall@k measures the fraction of known relevant items appearing in the top k. Hit@k measures whether the top k contains at least one relevant item per query. NDCG@k rewards relevant items near the top and can use graded relevance. MAE is average absolute error, in the original unit. RMSE squares errors before averaging and taking the root, so large errors have more influence. Specify how you handle missing values and outliers."}, {"id": "metrics-offline-quality-and-online-impact", "title": "Offline quality and online impact", "chapter": "Metrics you can explain at a whiteboard", "text": "Offline evaluation uses known outcomes on historical held-out data. An A/B test assigns eligible traffic to control and treatment and measures actual impact. Agree on the randomization unit, metric, label maturity, guardrails, and stopping criteria before shipping. If ranking improves offline and business outcomes drop online, check data freshness, selection effects, calibration, traffic mix, and experiment validity. Measure CTR as clicks divided by impressions, then examine revenue, latency, and quality guardrails as needed. Say it in the interview. “I’d use ranking and probability metrics on a time holdout, then run a controlled online experiment with latency and error guardrails. The right threshold depends on the cost of false positives and missed positives.”"}, {"id": "llms", "title": "LLM concepts and embeddings", "chapter": "LLM concepts and embeddings", "text": "A language model predicts tokens. An embedding model turns content into numeric vectors that a search system can compare. LLMs and embeddings"}, {"id": "llms-tokens-transformers-and-generation", "title": "Tokens, transformers, and generation", "chapter": "LLM concepts and embeddings", "text": "A token is a fragment of text from the model’s vocabulary. Some words take several tokens. The context window is the limit on the token sequence a model can process in one request, subject to the serving setup. Budget space for input instructions, chat history, retrieved passages, and the output under that limit. A transformer is a neural-network architecture. Attention lets a model build a representation of a token using other relevant tokens, within its masking rules. A typical text-generating large language model (LLM) predicts the next token, adds it to the sequence, then repeats. Temperature adjusts how peaked the distribution is during sampling. Lower temperature generally makes sampling less varied. A language model can still output unsupported claims, commonly called hallucinations . Attention Is All You Need . Prompting supplies instructions and examples for the current request. Pretraining learns broad patterns from large corpora. Fine-tuning updates model weights for a target behavior, domain, or task. It requires data and an evaluation plan. RAG brings relevant evidence into the request at inference time. Updating an index can expose newer documents without a model training run. Tool calling asks an external program for a structured result or action through a defined interface. A trusted SQL tool can answer an exact aggregate when the source data and permissions allow it. Use the tool that matches the question. A runbook question might need retrieval and a cited explanation. An exact count of today’s timeouts should come from a trusted metric or query. If a system uses both, track which source supports the number."}, {"id": "llms-what-an-embedding-represents", "title": "What an embedding represents", "chapter": "LLM concepts and embeddings", "text": "An embedding is a vector, an ordered list of numbers learned to represent input. A text embedding model often places texts with related meanings closer together under a chosen similarity metric. Imagine a map of related phrases. Real embeddings have many dimensions, and the coordinates usually have no simple business names. For example, “bid requests are timing out” may be near “RTB gateway deadline exceeded,” even with different words. Exact error codes and IDs can still benefit from keyword matching. Use compatible query and document representations from the same embedding space and the similarity metric specified for the model. Keep the embedding model/version with stored vectors. A model change can require rebuilding the index. Google ML Crash Course on embeddings ."}, {"id": "llms-parameters-that-matter-to-the-platform", "title": "Parameters that matter to the platform", "chapter": "LLM concepts and embeddings", "text": "Prompt tokens are processed before generation. Time to first token (TTFT) includes waiting, prompt processing, and beginning the reply. Time per output token describes how quickly subsequent tokens appear. The KV cache stores attention-related keys and values so generation can reuse work. Long contexts and high concurrency can increase memory pressure. Streaming can improve perceived responsiveness while the full response still takes time. Say it in the interview. “A generator writes the answer. An embedding model gives search a representation for matching. I’d version the embedding model and the index, then evaluate retrieval and generation separately.”"}, {"id": "vectors", "title": "Vector databases and semantic search", "chapter": "Vector databases and semantic search", "text": "Vector search asks which items are closest to a query representation. A vector database stores those representations with the data needed to retrieve and manage them. Vector databases"}, {"id": "vectors-from-a-query-to-neighbors", "title": "From a query to neighbors", "chapter": "Vector databases and semantic search", "text": "A typical index record has a vector, a stable chunk ID, source text or a pointer, document version, permissions, and metadata such as region or timestamp. An exact nearest-neighbor search evaluates all eligible vectors and returns the true top k under the chosen metric. An approximate nearest-neighbor (ANN) index avoids testing every candidate. It trades some retrieval accuracy for performance. Filters, index tuning, and the data distribution can affect this trade-off. Term Plain meaning What to measure Cosine similarity Compare direction, using the dot product divided by vector lengths Larger similarity generally ranks first Dot product Multiply matching coordinates and add Can depend on both direction and magnitude Euclidean distance (L2) Straight-line distance between points Smaller distance ranks first HNSW (hierarchical navigable small world) Navigate a layered neighbor graph Build cost, memory, query latency, recall IVF (inverted file index) Route a query to promising groups of vectors Search breadth and recall versus latency Metadata filter Restrict eligible rows by tenant, permissions, type, or date Correctness and recall under real filter selectivity For unit-normalized nonzero vectors, cosine similarity equals the dot product, and ranking by Euclidean distance is equivalent. Metric direction matters. In pgvector, the cosine distance operator \u003c=> returns distance, so sort ascending. pgvector supports exact and approximate search in PostgreSQL. A dedicated vector service is also an option. Compare operational needs with workload measurements before choosing. pgvector documentation ."}, {"id": "vectors-try-exact-search-with-plain-python", "title": "Try exact search with plain Python", "chapter": "Vector databases and semantic search", "text": "The coordinates below are made up for teaching. Larger first coordinates represent stronger alignment with our toy query. A production embedding model produces the vector. Python Copy from math import sqrt def cosine ( left , right ): if not left or len ( left ) != len ( right ): raise ValueError ( \"expected nonempty vectors with the same dimension\" ) norm_product = sqrt ( sum ( x * x for x in left ) * sum ( x * x for x in right )) if norm_product == 0 : raise ValueError ( \"cosine is undefined for a zero vector\" ) return sum ( x * y for x , y in zip ( left , right )) / norm_product query = ( 1 , 0 ) candidates = { \"timeout\" : ( 4 , 1 ), \"delivery\" : ( 3 , 2 ), \"billing\" : ( 0 , 4 )} results = sorted ( candidates , key = lambda doc : cosine ( query , candidates [ doc ]), reverse = True ) assert results == [ \"timeout\" , \"delivery\" , \"billing\" ] print ( results ) Expected output is ['timeout', 'delivery', 'billing'] ."}, {"id": "vectors-hybrid-search-reranking-and-migrations", "title": "Hybrid search, reranking, and migrations", "chapter": "Vector databases and semantic search", "text": "Keyword search is strong for exact terms and IDs. Vector search helps when the question and article use different wording. Hybrid search combines candidates or ranks from both. Reranking uses a more expensive query–document relevance score on a small candidate set. It can improve top results with additional latency. Enforce access controls when choosing eligible documents and recheck what the model receives. Azure information-retrieval guide . When changing embedding versions, build a separate candidate index, replay document updates against it, compare retrieval on labeled queries, then switch the query encoder and index together. Keep rollback simple with a versioned alias. For ANN, compare ANN recall@k against exact vector neighbors. For user relevance, evaluate against judged relevant documents. These are two different reference sets. Say it in the interview. “I’d start with exact search as a quality baseline. Then I’d benchmark an ANN index on latency, memory, and recall with real filters and the intended embedding model.”"}, {"id": "rag", "title": "RAG from question to grounded answer", "chapter": "RAG from question to grounded answer", "text": "Retrieval-augmented generation is an open-book workflow. The system fetches evidence for the current question and gives that evidence to an LLM to write the answer. RAG and grounding"}, {"id": "rag-two-paths-to-draw", "title": "Two paths to draw", "chapter": "RAG from question to grounded answer", "text": "Path Steps Main checks Indexing Ingest approved documents → split into chunks → embed chunks → write searchable entries and metadata Source freshness, versions, deduplication, deletion, permissions Question answering Take question → retrieve eligible evidence → optionally rerank → assemble the prompt → generate and cite Relevance, grounding, latency, authorized evidence, fallback A chunk is a searchable piece of a document. Chunk by meaningful boundaries such as headings or runbook steps. A little overlap can preserve information at boundaries, though it can duplicate evidence. Include source IDs and positions for citations. Index version and document version help reproduce what a request saw. A citation should point to evidence that supports the specific claim. Original RAG paper · Azure RAG architecture overview ."}, {"id": "rag-worked-example-troubleshoot-bid-timeouts", "title": "Worked example · troubleshoot bid timeouts", "chapter": "RAG from question to grounded answer", "text": "Question. “Bid requests started timing out in EU after the rollout. What should I check first?” Synthetic source What it contains A1 · RTB timeout runbook Compare p99 and timeout rate across rollout versions in the affected region. Break down queue wait and upstream call time A2 · Deployment guide If the candidate breaches the rollback gate, pause the rollout and revert traffic to the previous version B1 · Billing FAQ How invoices are generated Expected evidence is A1 and optionally A2, assuming the user may access both. A grounded answer could be “Compare EU timeout rate and p99 for the candidate versus control, then inspect queue wait and upstream latency [A1]. If the documented gate is breached, pause or roll back [A2].” This is a synthetic practice scenario. A runbook answer describes the checks. A trusted telemetry query is needed to establish the current cause."}, {"id": "rag-evaluate-retrieval-answer-quality-and-operations-separately", "title": "Evaluate retrieval, answer quality, and operations separately", "chapter": "RAG from question to grounded answer", "text": "Retrieval. Build labeled questions with known sources. If relevant chunks are {A1, A2} and top two are {A1, B1}, Recall@2 is 1/2, Precision@2 is 1/2, and this query has a hit. Measure by query type, including error code and paraphrase queries. Generation. With the right evidence present, check factual correctness, whether every important claim is supported, citation validity, and whether the response abstains on unanswerable cases. Use human-reviewed examples and validate any automated rubric against them. Operations. Track p95/p99, token usage and cost, document freshness, empty retrievals, and access-control correctness. Keep retrieval traces with versions and appropriate redaction. If the correct evidence is absent, inspect indexing, search queries, filters, and reranking. If the right evidence is present and the answer is wrong, inspect context assembly, conflicting versions, prompt instructions, and the model. If evidence is insufficient, return a bounded “insufficient evidence” result or route to an approved source. Azure information-retrieval guide . Say it in the interview. “I’d separate indexing from serving, respect document permissions in retrieval, and build a labeled question set. I’d measure whether retrieval finds the evidence and whether the answer actually uses it.”"}, {"id": "platform", "title": "Features, training pipelines, and MLOps", "chapter": "Features, training pipelines, and MLOps", "text": "Build training data like a replayable data product. Version the inputs, enforce the time cutoff, and make the output reproducible. Features and MLOps"}, {"id": "platform-a-feature-is-a-data-contract", "title": "A feature is a data contract", "chapter": "Features, training pipelines, and MLOps", "text": "A feature definition specifies an entity key, data type, calculation, time window, default, freshness requirement, and expected range. An offline store holds historical features for training and batch scoring. An online store serves features with low-latency keyed lookups. A feature store helps teams publish, reuse, and retrieve features with consistent definitions. A shared transform and a versioned interface may be enough for an early platform. Training–serving skew is a difference between how inputs are produced for training and inference. Examples include cents versus dollars, a different null default, or offline backfills that make features look fresher than production. Log a suitable sample of serving input and compare with offline replay under the same version and cutoff. Google Rules of ML ."}, {"id": "platform-point-in-time-joins-and-delayed-labels", "title": "Point-in-time joins and delayed labels", "chapter": "Features, training pipelines, and MLOps", "text": "Event time is when something happened. Availability time is when the prediction system could use it. For an auction at 09:10, the historical feature join must respect both times where late arrivals matter. A click after the auction can become its label once the label window is complete. That click cannot become an input to the earlier prediction. Feast point-in-time joins . Python Copy # Each tuple contains (feature window end, available time, CTR). # Times are seconds after 09:00. snapshots = [( 540 , 545 , 0.10 ), ( 590 , 595 , 0.12 ), ( 590 , 606 , 0.18 )] prediction_time = 600 eligible = [ row for row in snapshots if row [ 0 ] \u003c= prediction_time and row [ 1 ] \u003c= prediction_time ] latest = max ( eligible , key = lambda row : ( row [ 0 ], row [ 1 ]), default = None ) assert latest == ( 590 , 595 , 0.12 ) print ( latest [ 2 ]) Expected output is 0.12 . The later correction has the same window end and misses the availability cutoff. In production, use deterministic tie rules, apply freshness limits and defaults, and keep event and availability timestamps explicit."}, {"id": "platform-own-the-path-from-a-source-event-to-a-model-version", "title": "Own the path from a source event to a model version", "chapter": "Features, training pipelines, and MLOps", "text": "Component What it owns Kafka or event log Partitioned event ingestion and replay, with schema and offset ownership Spark or warehouse transforms Large aggregations, point-in-time joins, and versioned datasets Orchestrator A dependency graph of tasks, scheduling, retries, and backfill coordination Experiment tracking Run metrics, params, code version, data versions, and artifact locations Model registry Named model versions and the record of which version is approved or promoted Artifact storage Trained weights plus preprocessing and metadata needed for serving MLOps means operating repeatable workflows to train, validate, deploy, monitor, and roll back models. A production training job should record dataset snapshot, feature definitions, timestamp cutoff, split rules, code commit, runtime, model config, and artifact version. Seeds support repeatability. Some distributed or GPU operations may remain nondeterministic. Make backfills and retries idempotent at the sink, and test rollbacks for the model and feature contract together. MLflow model registry . Say it in the interview. “I’d treat the training set as a versioned data product and keep both event and availability time. A model version points to its training snapshot and the feature contract we expect in production.”"}, {"id": "serving", "title": "Serving, monitoring, and rollouts", "chapter": "Serving, monitoring, and rollouts", "text": "A model earns its place in production by staying useful under real latency, freshness, cost, and reliability constraints. Serving and monitoring"}, {"id": "serving-where-the-prediction-runs", "title": "Where the prediction runs", "chapter": "Serving, monitoring, and rollouts", "text": "Batch inference scores many rows on a schedule, such as tomorrow’s forecasts written to a table. Online inference scores a request on demand, such as an auction decision. It needs timeouts, a latency budget, and a safe fallback. Stream inference scores an event as part of a continuing stream, with decisions about ordering, lag, and replay. Model server loads a trained artifact and executes prediction requests. NVIDIA Triton is one example. The wider platform still owns input validation, version compatibility, routing, observability, and rollback. Dynamic batching groups compatible requests in a small time window so the model can use hardware more efficiently. Waiting for a batch increases queue time. Read p95/p99 and throughput together, and test under the expected traffic and shapes. In a sample 50 ms end-to-end budget, you might allow 12 ms for feature lookup, 5 ms for queueing, 18 ms for model work, and 15 ms for network and overhead. Budget individual stages and measure end-to-end latency directly. Triton batchers · Triton metrics ."}, {"id": "serving-what-to-monitor-and-where-to-look", "title": "What to monitor and where to look", "chapter": "Serving, monitoring, and rollouts", "text": "Signal Meaning First useful check Latency and availability p50, p95 and p99, errors, saturation, timeouts Compare versions and split network, features, queue, and compute Feature freshness How old the feature is when used Trace event-time lag, writes, cache, and latest successful job Data drift The input distribution changes Compare cohorts and check schema or upstream rollout Prediction drift The output score distribution changes Check traffic composition, feature parity, and model version Concept drift The relationship between inputs and outcome changes Compare quality on mature labeled cohorts Model quality Ranking, calibration, and useful outcomes Join scores to mature labels, monitor by slice, compare with baseline Distribution changes can occur while quality stays healthy. Delayed labels mean production accuracy cannot always be computed immediately. Monitor leading indicators now and join outcomes later. SLO means service-level objective, a measurable reliability target such as p99 below 50 ms for eligible requests. Google production ML monitoring ."}, {"id": "serving-release-safely", "title": "Release safely", "chapter": "Serving, monitoring, and rollouts", "text": "Shadow sends a copy of traffic to a candidate while the current model still drives the decision. Canary serves the candidate to a small controlled share of real traffic. A/B tests compare outcomes on assigned cohorts. Define promotion and rollback criteria, preserve model and feature versions, and make switching back fast. For a cold-start spike, inspect warm-up, container readiness, per-model queues, and autoscaling before changing the model. Say it in the interview. “I’d make the rollout reversible and use versioned metrics. If p99 jumps after release, I’d compare control and canary, measure each stage, and roll back if an agreed guardrail is breached.”"}, {"id": "interview", "title": "Senior ML platform interview practice", "chapter": "Senior ML platform interview practice", "text": "Use the job posting to set priorities. The role’s published responsibilities guide these practice prompts. Practice questions"}, {"id": "interview-where-your-data-engineering-experience-transfers", "title": "Where your data engineering experience transfers", "chapter": "Senior ML platform interview practice", "text": "PubMatic’s Pune role description includes scalable ingestion, feature engineering, training and inference, observability, reproducibility, and examples such as bidstream troubleshooting with RAG. It also lists Spark, Kafka, Snowflake, experiment tracking, and exposure to Triton inference. Bring two real project examples. In each, explain the failure mode, the signal that identified it, the change you owned, and the measured effect. Then explain what changes when features feed a live model. PubMatic role posting . If you have built… Connect it to ML platform work Streaming ETL Event-time features, backfill, deduplication, and point-in-time training joins Data quality checks Schema validation, feature freshness, null rates, and parity checks CI/CD and orchestration Versioned training pipelines, artifact validation, promotion, and rollback Incident observability Per-version feature lag, request p99, model quality as labels mature Search or data catalogs Document ingestion, permission-aware search, reindexing, source lineage"}, {"id": "interview-questions-to-answer-aloud", "title": "Questions to answer aloud", "chapter": "Senior ML platform interview practice", "text": "What is RAG, in 30 seconds? RAG retrieves relevant source passages for the current question and supplies them to an LLM before it generates a response. I would build approved document ingestion and a versioned search index, then evaluate retrieval recall, answer groundedness, and latency separately. What is a vector database and when would you use one? It stores numeric representations and searches for nearby items. I would use it to retrieve semantically similar runbook passages when troubleshooting questions use different wording. I’d keep metadata and permission checks, test keyword search for exact codes, and benchmark measured ANN recall against an exact baseline. How do you prevent training data leakage? Define a prediction cutoff, join features available by that cutoff, fit transformations on training data only, and split by time or entity as needed. Build labels after the outcome window has matured. Test replay with a late correction to make sure it stays out of an earlier feature row. High accuracy and low recall. What could explain it? A rare positive label makes it easy to look good on accuracy by predicting negatives. I’d inspect the confusion matrix at the chosen threshold, review precision and recall, and set a decision threshold based on the relative costs of missed positives and false alarms. What is the difference between skew and drift? Training-serving skew can come from inconsistent processing or default values across environments. Drift is a change over time in inputs, predictions, or the relationship with the label. I’d compare sampled production features with offline replay to isolate skew and track distributions and mature quality by cohort to investigate drift. When would you use RAG, prompting, or fine-tuning? Use prompting to provide a clear task and format. Use RAG when up-to-date or private evidence must be supplied for each question. Consider fine-tuning when you have examples of the behavior you want the model to learn. Evaluate each intervention against a baseline with relevant cost and quality metrics. How would you optimize GPU serving? Break latency into upstream lookup, queue, model execution, and network. Measure GPU and batch utilization. Try a bounded batching delay if the model supports it, then check p99 and throughput under representative loads. A larger batch that breaks the SLO is a regression for online serving. A new release drops click quality. What do you do? Check that outcomes are mature and compare equivalent canary and control traffic. Look at feature parity, model/config versions, calibration, and cohort mix. Follow the rollback policy if the guardrail fails, preserve traces, and reproduce the bad decision path offline before promoting a fix."}, {"id": "interview-mock-design-serve-a-click-probability", "title": "Mock design · serve a click probability", "chapter": "Senior ML platform interview practice", "text": "Prompt. Design a per-auction click predictor. Use a hypothetical 50 ms p99 budget, mature labels arriving up to 24 hours later, and a one-hour campaign CTR feature. State how you build it, serve it, and recover from a bad release. Example. At 09:10 UTC, the available feature is CTR 0.12. A correction with CTR 0.18 arrives at 09:10:06 for the same historical window. The auction clicked at 09:11. Expected decisions. Serve and replay the 09:10 request with feature 0.12. The correction can affect later requests that satisfy freshness and version rules. The 09:11 event can become the positive label. The feature value is an input. The model produces its own score. Worked answer · production design Ingest bid events and click events with stable IDs and timestamps. Keep immutable history for replay and define the label window and deduplication. Build historical features based on availability at each auction. Validate one row per training event, test time splits and late arrivals, and store the feature contract with data and model versions. Materialize online features and score using a compatible model. Use explicit freshness, timeouts, and fallback. Instrument stage latency and the model version. Shadow, canary, and measure against control. Track immediate health, then operational and quality signals once labels mature. Roll back routing and versioned features if a compatibility gate fails."}, {"id": "interview-mock-design-build-a-bidstream-runbook-assistant", "title": "Mock design · build a bidstream runbook assistant", "chapter": "Senior ML platform interview practice", "text": "Prompt. Design a RAG assistant for on-call engineers. It answers “What should I check for gateway timeout code E42 after a deploy?” with citations. Some runbooks are restricted. You need a safe response when evidence is missing. Expected decisions. Retrieve authorized evidence only, retain the exact code in search, cite supporting paragraphs, and distinguish runbook guidance from current telemetry. Use abstention when eligible evidence is missing. Measure Recall@k against judged sources, citation support, latency, and permission handling. Worked answer · retrieval and evaluation Ingest approved versioned runbooks. Split by headings, bind source IDs and permissions, produce embeddings, and index text and vectors. At request time, enforce authorization, combine keyword matches for E42 with semantic retrieval, rerank within a latency budget, and send the most relevant excerpts to the generator. Validate citations and avoid inventing a live incident cause from generic text. Track versions and evaluation traces with redaction. Run exact-code, paraphrase, stale document, unauthorized source, and unanswerable tests before promotion."}, {"id": "glossary", "title": "Glossary and reading guide", "chapter": "Glossary and reading guide", "text": "Look up a term here, then return to the chapter when you want an example or interview answer. Glossary and sources"}, {"id": "glossary-one-line-glossary", "title": "One-line glossary", "chapter": "Glossary and reading guide", "text": "Term Meaning you can say aloud API A contract for how code sends a request and gets a response Artifact Material produced by a run, such as model weights or a preprocessing file Baseline Simple reference result that a candidate should beat Batch A group of rows or requests processed together Bias / variance Bias is systematic error from simplifying assumptions. Variance is sensitivity to the training sample Calibration Whether events predicted at probability p happen about p of the time Chunk A searchable section of a document Concept drift A change in how features relate to the outcome Context window The token sequence length a model can handle under its serving configuration Embedding Learned numeric representation used for similarity Epoch One pass through training data Feature / label Available input / outcome used to train or evaluate Feature store Shared management and retrieval of feature definitions and values Groundedness How well the answer’s claims are supported by available evidence Hyperparameter Training or model setting selected outside weight fitting Inference Use a trained model to make predictions on new data Lineage The chain from a result back to data, code, and configurations Loss Numeric training error that an optimizer tries to reduce MLOps Practices and tooling for operating the ML lifecycle reliably ANN Search that trades exact nearest neighbors for a faster result p99 Latency at or below which roughly 99% of measured requests fall Point-in-time join A join that reconstructs features as they could be known when making the prediction RAG Retrieve source evidence and provide it as context for a generated answer Reranking Rescore first-pass candidates to move the strongest evidence up Rollback Restore the previous known-good serving configuration Skew A mismatch, such as a difference between training and serving transforms SLO A measurable service objective, such as a latency target Token Unit of model input/output, often a fragment of a word Vector index Structure that helps search vectors efficiently"}, {"id": "glossary-an-interview-review-you-can-do-in-one-sitting", "title": "An interview review you can do in one sitting", "chapter": "Glossary and reading guide", "text": "Learn the basic vocabulary. Explain feature, label, model, training, and inference with one click-prediction row. Work a small metric example. Move the threshold in the metrics chapter, then explain what changed in precision and recall. Sketch RAG. Draw the indexing and query lanes, tell a short runbook story, and state how you measure evidence retrieval and the final answer. Practice a platform answer. Draw the feature cutoff, describe a reversible rollout, and tell one project story using your real metrics."}, {"id": "glossary-primary-sources", "title": "Primary sources", "chapter": "Glossary and reading guide", "text": "Core concepts, metrics, embeddings, and production pitfalls. Google ML Crash Course · scikit-learn common pitfalls . Retrieval models and production search design. RAG paper · Azure RAG architecture · pgvector . Time-correct features, artifact tracking, and inference deployment. Feast · MLflow · NVIDIA Triton . Role context for the interview exercises. PubMatic Senior Machine Learning Platform Engineer . Most examples are synthetic and are labeled as examples; the practice prompts reflect our reading of the job responsibilities."}]</script>
+<script>
+(() => {
+  "use strict";
+
+  const root = document.documentElement;
+  const theme = document.querySelector(".theme-toggle");
+  function remember(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+  }
+  function restore(key) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? []; } catch { return []; }
+  }
+  function updateThemeButton() {
+    const next = root.dataset.theme === "dark" ? "Light" : "Dark";
+    theme.textContent = next;
+    theme.setAttribute("aria-label", "Switch to " + next.toLowerCase() + " mode");
+  }
+  updateThemeButton();
+  theme.disabled = false;
+  theme.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("ml-handbook-theme-v1", root.dataset.theme); } catch {}
+    updateThemeButton();
+  });
+
+  const links = [...document.querySelectorAll("[data-navigate]")];
+  const chapters = [...document.querySelectorAll(".chapter")];
+  const sidebar = document.querySelector(".sidebar");
+  const toggle = document.querySelector(".nav-toggle");
+  function openNav(show) {
+    sidebar.classList.toggle("open", show);
+    toggle.setAttribute("aria-expanded", String(show));
+  }
+  toggle.addEventListener("click", () => openNav(!sidebar.classList.contains("open")));
+  links.forEach((link) => link.addEventListener("click", () => openNav(false)));
+  const field = document.querySelector("#search");
+  const results = document.querySelector("#search-results");
+  const list = results.querySelector("ol");
+  const searchStatus = results.querySelector("p");
+  const normal = (value) => value.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g, "");
+  const index = JSON.parse(document.querySelector("#search-index").textContent).map((entry) => ({
+    ...entry, plainTitle: normal(entry.title), plainText: normal(entry.text),
+  }));
+  function search() {
+    const query = normal(field.value.trim());
+    if (!query) {
+      results.hidden = true;
+      return;
+    }
+    const terms = [...new Set(query.split(/\s+/))];
+    const matches = [];
+    for (const entry of index) {
+      if (!terms.every((term) => entry.plainTitle.includes(term) || entry.plainText.includes(term))) continue;
+      const rank = (entry.plainTitle.includes(query) ? 10 : 0)
+        + terms.reduce((score, term) => score + (entry.plainTitle.includes(term) ? 3 : 1), 0);
+      matches.push({ entry, rank });
+    }
+    matches.sort((a, b) => b.rank - a.rank);
+    list.replaceChildren();
+    for (const { entry } of matches.slice(0, 10)) {
+      const li = document.createElement("li");
+      const link = document.createElement("a");
+      const title = document.createElement("strong");
+      link.href = "#" + entry.id;
+      title.textContent = entry.title;
+      link.append(title);
+      if (entry.title !== entry.chapter) {
+        const chapter = document.createElement("small");
+        chapter.textContent = entry.chapter;
+        link.append(chapter);
+      }
+      li.append(link);
+      list.append(li);
+    }
+    searchStatus.textContent = matches.length ? "Showing " + Math.min(10, matches.length) + " of " + matches.length : "No matching topics";
+    results.hidden = false;
+  }
+  field.disabled = false;
+  field.addEventListener("input", search);
+  field.addEventListener("focus", search);
+  field.addEventListener("keydown", (event) => {
+    const first = list.querySelector("a");
+    if (results.hidden || !first) return;
+    if (event.key === "Enter" || event.key === "ArrowDown") {
+      event.preventDefault();
+      if (event.key === "Enter") first.click();
+      else first.focus();
+    }
+  });
+  list.addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (!link) return;
+    const target = document.getElementById(link.hash.slice(1));
+    results.hidden = true;
+    if (target) {
+      target.setAttribute("tabindex", "-1");
+      requestAnimationFrame(() => target.focus({ preventScroll: true }));
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      field.focus();
+      field.select();
+    } else if (event.key === "Escape") {
+      if (!results.hidden) {
+        if (results.contains(document.activeElement)) field.focus();
+        results.hidden = true;
+      } else if (sidebar.classList.contains("open")) {
+        openNav(false);
+        toggle.focus();
+      }
+    }
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!event.target.closest(".search")) results.hidden = true;
+    if (!event.target.closest(".sidebar,.nav-toggle")) openNav(false);
+  });
+
+  const doneKey = "ml-handbook-chapters-v1";
+  const quizKey = "ml-handbook-checks-v1";
+  const buttons = [...document.querySelectorAll("[data-finish]")];
+  const quizzes = [...document.querySelectorAll(".quiz-form")];
+  const known = new Set(buttons.map((button) => button.dataset.finish));
+  const readSaved = (key) => {
+    const data = restore(key);
+    return new Set(Array.isArray(data) ? data.filter((name) => known.has(name)) : []);
+  };
+  const done = readSaved(doneKey);
+  const solved = readSaved(quizKey);
+  const bar = document.querySelector("#progress");
+  const chapterStatus = document.querySelector("#chapter-status");
+  const quizCount = document.querySelector("#quiz-count");
+  const resume = document.querySelector("#resume");
+  function updateProgress() {
+    for (const button of buttons) {
+      const finished = done.has(button.dataset.finish);
+      button.textContent = finished ? "Completed ✓" : "Mark chapter complete";
+      button.setAttribute("aria-pressed", String(finished));
+    }
+    for (const link of links) link.toggleAttribute("data-done", done.has(link.dataset.navigate));
+    bar.value = done.size;
+    bar.max = buttons.length;
+    chapterStatus.textContent = done.size + " / " + buttons.length;
+    quizCount.textContent = solved.size + " / " + quizzes.length + " self-checks solved";
+    const next = links.find((link) => known.has(link.dataset.navigate) && !done.has(link.dataset.navigate));
+    resume.href = next ? next.hash : "#fundamentals";
+    resume.firstElementChild.textContent = !next ? "Review ML basics"
+      : done.size ? "Continue · " + next.textContent : "Start with ML basics";
+  }
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      if (!done.delete(button.dataset.finish)) done.add(button.dataset.finish);
+      remember(doneKey, [...done]);
+      updateProgress();
+    });
+  }
+  for (const quiz of quizzes) {
+    quiz.hidden = false;
+    const status = quiz.querySelector("[role=status]");
+    if (solved.has(quiz.dataset.chapter)) {
+      status.textContent = "Solved before. You can try again.";
+      status.setAttribute("data-correct", "");
+    }
+    quiz.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const selected = quiz.querySelector("input:checked");
+      if (!selected) return;
+      const correct = selected.value === quiz.dataset.correct;
+      status.textContent = correct ? "Correct. " + quiz.dataset.explanation
+        : "Try again. Revisit the example directly above.";
+      status.toggleAttribute("data-correct", correct);
+      if (correct) {
+        solved.add(quiz.dataset.chapter);
+        remember(quizKey, [...solved]);
+        updateProgress();
+      }
+    });
+  }
+  updateProgress();
+
+  let requestPending = false;
+  let navActive = "";
+  function highlightNavigation() {
+    let active = "";
+    const boundary = document.querySelector(".site-header").getBoundingClientRect().bottom + 70;
+    for (const chapter of chapters) {
+      if (chapter.getBoundingClientRect().top > boundary) break;
+      active = chapter.id;
+    }
+    if (active !== navActive) {
+      links.find((link) => link.dataset.navigate === navActive)?.removeAttribute("aria-current");
+      links.find((link) => link.dataset.navigate === active)?.setAttribute("aria-current", "location");
+      navActive = active;
+    }
+    requestPending = false;
+  }
+  window.addEventListener("scroll", () => {
+    if (!requestPending) {
+      requestPending = true;
+      requestAnimationFrame(highlightNavigation);
+    }
+  }, { passive: true });
+  highlightNavigation();
+
+  for (const button of document.querySelectorAll(".copy-code")) {
+    button.addEventListener("click", async () => {
+      const code = button.closest("figure").querySelector("code");
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = "Copied";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        button.textContent = "Selected";
+      }
+      setTimeout(() => { button.textContent = "Copy"; }, 1300);
+    });
+  }
+
+  function initStepper(figure) {
+    const frames = [...figure.querySelectorAll(".ml-frame")];
+    const meter = figure.querySelector("progress");
+    const count = figure.querySelector("[data-step-count]");
+    const status = figure.querySelector("[data-step-status]");
+    const next = figure.querySelector("[data-next]");
+    const back = figure.querySelector("[data-back]");
+    const play = figure.querySelector("[data-play]");
+    const reset = figure.querySelector("[data-reset]");
+    let current = 0;
+    let handle = null;
+    const last = frames.length - 1;
+    function stop() {
+      clearInterval(handle);
+      handle = null;
+      play.textContent = current === last ? "Play again" : "Play";
+    }
+    function show(position) {
+      const prior = frames[current];
+      prior.hidden = true;
+      prior.removeAttribute("data-motion");
+      current = position;
+      const active = frames[position];
+      active.hidden = false;
+      active.setAttribute("data-motion", "");
+      count.textContent = "Step " + (position + 1) + " of " + frames.length;
+      meter.value = position + 1;
+      status.textContent = count.textContent + ". " + active.querySelector(".frame-caption").textContent;
+      back.disabled = position === 0;
+      next.disabled = position === last;
+      if (position === last || handle === null) stop();
+    }
+    back.addEventListener("click", () => { stop(); show(current - 1); });
+    next.addEventListener("click", () => { stop(); show(current + 1); });
+    reset.addEventListener("click", () => { stop(); show(0); });
+    play.addEventListener("click", () => {
+      if (handle !== null) { stop(); return; }
+      if (current === last) show(0);
+      play.textContent = "Pause";
+      handle = setInterval(() => show(current + 1), 3300);
+    });
+    return stop;
+  }
+  document.querySelectorAll(".interactive-only").forEach((element) => { element.hidden = false; });
+  const players = new Map([...document.querySelectorAll("[data-stepper]")].map((figure) => [figure, initStepper(figure)]));
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (!entry.isIntersecting) players.get(entry.target)();
+    });
+    for (const figure of players.keys()) observer.observe(figure);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) for (const stop of players.values()) stop();
+  });
+
+  const threshold = document.querySelector("#metric-threshold");
+  const scores = [...document.querySelectorAll("[data-score]")];
+  const output = document.querySelector("#threshold-value");
+  const breakdown = document.querySelector("#metric-breakdown");
+  const metrics = Object.fromEntries([...document.querySelectorAll("[data-metric]")]
+    .map((value) => [value.dataset.metric, value]));
+  const rate = (numerator, denominator) => denominator ? (100 * numerator / denominator).toFixed(1) + "%" : "Undefined";
+  function updateMetrics() {
+    let tp = 0, fp = 0, fn = 0, tn = 0;
+    const cutoff = Number(threshold.value);
+    for (const item of scores) {
+      const predicted = Number(item.dataset.score) >= cutoff;
+      const actual = item.dataset.actual === "true";
+      item.toggleAttribute("data-predicted", predicted);
+      if (predicted && actual) tp++;
+      else if (predicted) fp++;
+      else if (actual) fn++;
+      else tn++;
+    }
+    output.value = cutoff.toFixed(2);
+    breakdown.textContent = "Highlighted scores predict a click. TP " + tp + " · FP " + fp + " · FN " + fn + " · TN " + tn;
+    metrics.precision.textContent = rate(tp, tp + fp);
+    metrics.recall.textContent = rate(tp, tp + fn);
+    metrics.accuracy.textContent = rate(tp + tn, scores.length);
+  }
+  threshold.addEventListener("input", updateMetrics);
+  updateMetrics();
+
+  const queries = { timeout: [1, 0], billing: [0, 1] };
+  const docs = [["Timeout runbook", [4, 1]], ["Delivery FAQ", [3, 2]], ["Billing guide", [0, 4]]];
+  const ranking = document.querySelector("#ranking-bars");
+  const vector = document.querySelector("#query-vector");
+  const vectorStatus = document.querySelector("#vector-summary");
+  function updateRanking(name) {
+    const [x, y] = queries[name];
+    const scores = docs.map(([title, [a, b]]) =>
+      [title, (x * a + y * b) / (Math.hypot(x, y) * Math.hypot(a, b))]).sort((a, b) => b[1] - a[1]);
+    vector.textContent = "[" + x + ", " + y + "]";
+    ranking.replaceChildren();
+    for (const [title, score] of scores) {
+      const item = document.createElement("li");
+      const name = document.createElement("strong");
+      const bar = document.createElement("span");
+      const value = document.createElement("span");
+      name.textContent = title;
+      bar.className = "bar";
+      bar.setAttribute("aria-hidden", "true");
+      bar.style.setProperty("--score", score);
+      value.textContent = score.toFixed(3);
+      item.append(name, bar, value);
+      ranking.append(item);
+    }
+    vectorStatus.textContent = "Top result is " + scores[0][0] + ".";
+  }
+  document.querySelector(".vector-options").addEventListener("change", (event) => updateRanking(event.target.value));
+})();
+</script>
+</body>
+</html>
